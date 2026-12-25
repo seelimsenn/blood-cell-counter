@@ -138,12 +138,13 @@ export class Rows {
     this.build({ tens: Math.ceil(longest("rbc") / 10), whites: longest("wbc") }, labels);
 
     for (const [method, { slots }] of Object.entries(this.rows)) {
+      const first = cells[method].rbc[0] ?? cells[method].wbc[0];
       for (const kind of ["rbc", "wbc"]) {
         cells[method][kind].forEach((cell, i) => {
           const button = element("button", `cell ${kind}`, cutOut(cell, image));
           button.classList.toggle("shared", Boolean(cell.partner));
           button.type = "button";
-          button.tabIndex = kind === "rbc" && i === 0 ? 0 : -1;
+          button.tabIndex = cell === first ? 0 : -1;
           button.cell = cell;
           button.style.setProperty("--fill", this.#fill(cell, cellRadius));
           this.buttons.set(cell, button);
@@ -167,7 +168,8 @@ export class Rows {
     for (const one of cell ? [cell, cell.partner] : []) this.buttons.get(one)?.classList.add("lifted");
   }
 
-  translate() {
+  /** While comparing, a label also says when the other method missed the cell. */
+  translate(comparing) {
     for (const [method, { name, track }] of Object.entries(this.rows)) {
       name.textContent = say(method);
       track.ariaLabel = say(method);
@@ -180,8 +182,10 @@ export class Rows {
         slots[kind].forEach((slot, i) => {
           const button = slot.querySelector(".cell");
           if (!button) return;
-          const { score, method } = button.cell;
-          button.ariaLabel = say("cell", kind, i + 1, method === "improved" ? percent(score) : "");
+          const { score, method, partner } = button.cell;
+          const label = say("cell", kind, i + 1, method === "improved" ? percent(score) : "");
+          const only = say(method === "improved" ? "onlyNew" : "onlyOld");
+          button.ariaLabel = comparing && !partner ? `${label}, ${only}` : label;
         });
       }
     }

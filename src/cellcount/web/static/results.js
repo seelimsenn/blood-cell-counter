@@ -27,9 +27,13 @@ function table(kind, title, methods) {
     const name = element("th", say(measure === "count_mae" ? "countError" : measure));
     name.scope = "row";
     row.append(name);
+    const values = METHODS.map((method) => methods[method][kind][measure]);
+    const best = measure === "count_mae" ? Math.min(...values) : Math.max(...values);
+    const tie = decimal(values[0], digits) === decimal(values[1], digits);
     for (const method of METHODS) {
       const score = methods[method][kind];
-      const cell = element("td", decimal(score[measure], digits));
+      const better = !tie && score[measure] === best;
+      const cell = element("td", decimal(score[measure], digits), better ? "better" : "");
       if (measure === "f1") {
         const [low, high] = score.f1_interval.map((end) => decimal(end, digits));
         cell.append(element("small", `${low}–${high}`));
@@ -38,6 +42,17 @@ function table(kind, title, methods) {
     }
   }
   return made;
+}
+
+/** A score whose interval reads "1.00 to 1.00", which looks more certain than it is. */
+function seeminglyCertain(methods) {
+  for (const kind of ["rbc", "wbc"]) {
+    for (const method of METHODS) {
+      const { f1_interval: interval, labelled } = methods[method][kind];
+      if (interval.every((end) => decimal(end, 2) === decimal(1, 2))) return { kind, labelled };
+    }
+  }
+  return null;
 }
 
 /** `report` is undefined while nobody knows, and null when nothing has been measured. */
@@ -59,6 +74,11 @@ export function drawResults(section, report) {
     table("wbc", say("whitePlural"), all.methods),
   );
   const notes = element("div", element("p", say("resultsMeaning")), "notes");
+  const certain = seeminglyCertain(all.methods);
+  if (certain) {
+    const cells = say(certain.kind === "wbc" ? "white" : "red", certain.labelled);
+    notes.append(element("p", say("resultsCertain", cells)));
+  }
   if (well.images) {
     notes.append(element("p", say("resultsLabels", well.images, f1("rescaled"), f1("improved"))));
   }

@@ -130,10 +130,11 @@ main:has(#size:hover, #radius:focus-visible, #radius:active) .size-circle { opac
   width: 100%;
   transform: translateX(var(--at));
   opacity: 0;
-  transition: opacity 200ms 280ms;
+  visibility: hidden; /* also keeps its range input out of the tab order */
+  transition: opacity 200ms 280ms, visibility 0s 480ms;
   pointer-events: none;
 }
-[data-method="compare"] .divider { opacity: 1; transition-delay: 0s; }
+[data-method="compare"] .divider { opacity: 1; visibility: visible; transition-delay: 0s; }
 .divider::before {
   content: "";
   position: absolute;
@@ -390,7 +391,7 @@ th, td { padding: 0.625rem 0 0.625rem 1rem; border-top: 1px solid var(--hairline
 thead th { border-top: 0; font-weight: 600; vertical-align: bottom; }
 thead td { border-top: 0; }
 th[scope="row"], thead td { padding-left: 0; text-align: left; }
-td:last-child { font-weight: 700; }
+td.better { font-weight: 700; }
 td small { display: block; color: var(--ink-soft); font-size: 0.8125rem; font-weight: 400; }
 
 footer { margin-top: 4rem; padding: 1.25rem var(--margin) 2.5rem; font-size: 0.9375rem; }

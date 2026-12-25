@@ -37,6 +37,8 @@ const TEXT = {
     labelMark: (n) => `etiket: ${n}`,
     cell: (kind, n, score) =>
       `${kind === "wbc" ? "Akyuvar" : "Alyuvar"} ${n}${score ? `, güven ${score}` : ""}`,
+    onlyNew: "yalnız yeni yöntem buldu",
+    onlyOld: "yalnız eski yöntem buldu",
 
     size: "Alyuvar boyu",
     sizeValue: (n) => `${n} piksel`,
@@ -59,8 +61,10 @@ const TEXT = {
     f1: "F1, bu iki payın dengesi",
     countError: "Fotoğraf başına sayım hatası",
     resultsMeaning: "Paylar 1’e, sayım hatası 0’a ne kadar yakınsa o kadar iyi. F1’in altındaki aralık, başka fotoğraflar seçilseydi değerin ne kadar oynayabileceğini gösterir (%95 güven aralığı).",
+    resultsCertain: (cells) =>
+      `1,00–1,00 aralığı kesinlik demek değildir. Örnek küçüktür (etiketlerde ${cells}) ve neredeyse hiç hata içermez; aynı fotoğraflardan yeniden örnek çekmek, içlerinde olmayan bir hatayı gösteremez. Başka fotoğraflarda hata çıkabilir.`,
     resultsLabels: (n, old, fresh) =>
-      `Veri kümesinde etiketsiz bırakılmış alyuvarlar var, bunları bulmak hata sayılıyor. Etiketleri tam sayılabilecek ${n} fotoğrafta alyuvar F1 değeri eski yöntemde ${old}, yeni yöntemde ${fresh}.`,
+      `Veri kümesinde etiketsiz bırakılmış alyuvarlar var, bunları bulmak hata sayılıyor. Bu fotoğrafların yalnız ${n} tanesinde etiketler hücrelerin çoğunu kapsıyor. Onlarda alyuvar F1 değeri eski yöntemde ${old}, yeni yöntemde ${fresh}. Bu kadar az fotoğraf bir ipucu verir, kesin bir ölçü vermez.`,
 
     notMedical: "Tıbbi tanı aracı değildir.",
     source: "Fotoğraflar ve etiketler MIT lisanslı",
@@ -103,6 +107,8 @@ const TEXT = {
     labelMark: (n) => `labels: ${n}`,
     cell: (kind, n, score) =>
       `${kind === "wbc" ? "White cell" : "Red cell"} ${n}${score ? `, confidence ${score}` : ""}`,
+    onlyNew: "found only by the new method",
+    onlyOld: "found only by the old method",
 
     size: "Red cell size",
     sizeValue: (n) => `${n} pixels`,
@@ -125,8 +131,10 @@ const TEXT = {
     f1: "F1, the balance of the two",
     countError: "Counting error per photo",
     resultsMeaning: "The closer the shares are to 1 and the counting error to 0, the better. The range under F1 shows how far it could move had other photos been drawn (95% confidence interval).",
+    resultsCertain: (cells) =>
+      `A range of 1.00–1.00 is not certainty. The sample is small (${cells} in the labels) with next to no mistakes in it, and redrawing from the same photos cannot show a mistake they do not contain. Other photos could.`,
     resultsLabels: (n, old, fresh) =>
-      `The dataset leaves some red cells unlabelled, and finding those counts as a mistake. On the ${n} photos whose labels are nearly complete, F1 for red cells is ${old} with the old method and ${fresh} with the new one.`,
+      `The dataset leaves some red cells unlabelled, and finding those counts as a mistake. Only ${n} of these photos have labels that cover most of the cells. On them, F1 for red cells is ${old} with the old method and ${fresh} with the new one. So few photos give a hint, not a firm measure.`,
 
     notMedical: "Not a medical device.",
     source: "Photos and labels come from the MIT-licensed",

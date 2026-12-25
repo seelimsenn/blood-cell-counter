@@ -8,6 +8,8 @@ import { drawResults } from "./results.js";
 import { Rows } from "./rows.js";
 import { chooseLanguage, language, say } from "./text.js";
 
+const SIZE_PAUSE = 300; // ms the size slider has to rest before the photo is counted again
+
 const $ = (id) => document.getElementById(id);
 const page = document.querySelector("main");
 const photo = new Photo($("stage"));
@@ -24,6 +26,7 @@ const state = {
 };
 let count = null; // the running count, if any
 let request = null; // the running request, so that a newer one can replace it
+let sizeTimer; // the count that waits for the size slider to come to rest
 
 // "no white cells" reads better than "0 white cells", except while the numbers are still running.
 const reds = (n) => (n === 0 && !count ? say("noRed") : say("red", n));
@@ -107,7 +110,7 @@ function write() {
   if (photo.image) photo.image.alt = say("photo");
   if (!count) writeHeadline(finalCounts());
   $("explanation").textContent = explanation();
-  rows.translate();
+  rows.translate(state.method === "compare");
   writeSize();
   $("size").hidden = !(state.answer && state.current.file);
   $("problem").hidden = !state.problem;
@@ -133,6 +136,7 @@ function markSample() {
 
 /** Slide a photo in, have it counted, and play the count. */
 async function open(next) {
+  clearTimeout(sizeTimer);
   finishCount();
   point(null);
   const previous = state.current;
@@ -174,8 +178,21 @@ function receive(answer) {
   prepareSize();
   startCount();
   write();
-  const { rbc, wbc } = finalCounts()[state.method === "compare" ? "improved" : state.method];
-  $("announcement").textContent = `${reds(rbc)}, ${whites(wbc)}`;
+  announce();
+}
+
+/** Tell screen readers the numbers of what is shown now. */
+function announce() {
+  const counts = finalCounts();
+  if (!counts) return;
+  const spoken = (method) => {
+    const { rbc, wbc } = counts[method];
+    return `${say(method)}: ${say("red", rbc)}, ${say("white", wbc)}`;
+  };
+  $("announcement").textContent =
+    state.method === "compare"
+      ? `${say("compare")}. ${spoken("improved")}. ${spoken("baseline")}.`
+      : spoken(state.method);
 }
 
 function startCount() {
@@ -239,6 +256,7 @@ for (const radio of document.querySelectorAll("[name=method]")) {
     state.method = radio.value;
     page.dataset.method = radio.value;
     write();
+    announce();
   });
 }
 
@@ -294,13 +312,17 @@ $("stage").addEventListener("drop", (event) => {
 
 function prepareSize() {
   const { width, height, cell_radius: radius } = state.answer;
-  const step = Math.max(1, Math.round(Math.max(width, height) / 640));
-  Object.assign($("radius"), { min: 4 * step, max: Math.max(160 * step, radius), step, value: radius });
+  const longest = Math.max(width, height); // the server accepts no larger radius
+  const step = Math.max(1, Math.round(longest / 640));
+  const max = Math.min(longest, Math.max(160 * step, radius));
+  Object.assign($("radius"), { min: 4 * step, max, step, value: radius });
   showSize();
 }
 
 function writeSize() {
-  $("radius-value").textContent = say("sizeValue", Math.round(2 * $("radius").value));
+  const text = say("sizeValue", Math.round(2 * $("radius").value));
+  $("radius-value").textContent = text;
+  $("radius").ariaValueText = text;
 }
 
 function showSize() {
@@ -309,7 +331,12 @@ function showSize() {
 }
 
 $("radius").addEventListener("input", showSize);
-$("radius").addEventListener("change", () => runAnalysis(Number($("radius").value)));
+$("radius").addEventListener("change", () => {
+  const radius = Number($("radius").value);
+  clearTimeout(sizeTimer);
+  request?.abort(); // its answer would move the slider back
+  sizeTimer = setTimeout(() => runAnalysis(radius), SIZE_PAUSE);
+});
 
 // --- Start ---------------------------------------------------------------------------------
 
