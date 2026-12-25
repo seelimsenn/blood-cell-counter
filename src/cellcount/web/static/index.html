@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood cell counter</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main class="slide-page" data-method="improved">
+    <section class="stage" id="stage">
+      <div class="divider" id="divider">
+        <span class="handle">
+          <span data-text="oldShort"></span>
+          <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 1 1 6l5 5M1 6h22M18 1l5 5-5 5"/></svg>
+          <span data-text="newShort"></span>
+          <input type="range" id="split" min="0" max="100" value="50" data-label="split">
+        </span>
+      </div>
+      <p class="drop-hint" data-text="drop"></p>
+    </section>
+
+    <section class="desk">
+      <div class="verdict">
+        <h1 id="headline"></h1>
+        <p id="explanation"></p>
+      </div>
+
+      <div class="controls">
+        <fieldset class="methods">
+          <legend class="unseen" data-text="methodChoice"></legend>
+          <label><input type="radio" name="method" value="improved" checked><span data-text="improved"></span></label>
+          <label><input type="radio" name="method" value="baseline"><span data-text="baseline"></span></label>
+          <label><input type="radio" name="method" value="compare"><span data-text="compare"></span></label>
+        </fieldset>
+
+        <div class="samples" id="samples" role="group" data-label="samples"></div>
+
+        <div class="own-photo">
+          <button type="button" class="pill" id="upload" data-text="upload"></button>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="languages" role="group" data-label="language">
+            <button type="button" lang="tr" value="tr" aria-label="Türkçe">TR</button>
+            <button type="button" lang="en" value="en" aria-label="English">EN</button>
+          </div>
+        </div>
+
+        <div class="size" id="size" hidden>
+          <label for="radius" data-text="size"></label>
+          <input type="range" id="radius" aria-describedby="explanation">
+          <output id="radius-value" for="radius"></output>
+        </div>
+
+        <div class="problem" id="problem" role="alert" hidden>
+          <p id="problem-text"></p>
+          <button type="button" class="pill" id="retry" data-text="retry" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="rows" id="rows" data-label="rows"></section>
+  </main>
+
+  <section class="results" id="results"></section>
+
+  <footer>
+    <p><strong data-text="notMedical"></strong> <span data-text="source"></span>
+      <a href="https://github.com/Shenggan/BCCD_Dataset" rel="noreferrer" data-text="sourceLink"></a>.</p>
+  </footer>
+
+  <p class="unseen" id="announcement" role="status"></p>
+</body>
+</html>
