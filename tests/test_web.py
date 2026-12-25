@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import warnings
 
 import cv2
@@ -61,6 +62,19 @@ def test_the_page_is_served_with_a_policy_that_allows_only_our_own_files(client)
     assert "default-src 'none'" in policy
     assert "unsafe" not in policy and "http" not in policy
     assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_every_file_the_page_asks_for_is_there(client):
+    asked, seen = ["index.html"], set()
+    while asked:
+        name = asked.pop()
+        seen.add(name)
+        response = client.get(f"/{name}")
+        assert response.status_code == 200, name
+        if name.endswith((".html", ".css", ".js")):
+            wanted = re.findall(r'(?:src=|href=|url\(|from )"(?:\./)?([\w./-]+)"', response.text)
+            asked += set(wanted) - seen
+    assert {"main.js", "style.css", "fonts/archivo-latin-wdth-normal.woff2"} <= seen
 
 
 def test_samples_are_listed_with_their_label_counts(client):

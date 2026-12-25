@@ -40,8 +40,10 @@ function table(kind, title, methods) {
   return made;
 }
 
+/** `report` is undefined while nobody knows, and null when nothing has been measured. */
 export function drawResults(section, report) {
-  if (!report) {
+  if (report === undefined) return;
+  if (report === null) {
     section.replaceChildren(
       element("h2", say("resultsMissing")),
       element("p", say("resultsHow")),

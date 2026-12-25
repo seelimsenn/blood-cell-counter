@@ -15,7 +15,7 @@ const rows = new Rows($("rows"), point);
 
 const state = {
   samples: [],
-  results: null,
+  results: undefined, // the measured results, or null once the server said there are none
   method: "improved", // or "baseline" or "compare"
   current: null, // {id, place} for a sample, {file, url, place} for an upload
   answer: null, // what the server said about the current photo
@@ -74,16 +74,18 @@ function finalCounts() {
 
 function explanation() {
   if (!state.answer) return "";
-  const { labels } = state.answer;
+  const { labels, cell_radius_source: source } = state.answer;
   const { improved, baseline } = state.cells;
   const alone = (cells) => [...cells.rbc, ...cells.wbc].filter((cell) => !cell.partner).length;
-  const human = labels ? say("labels", reds(labels.rbc), whites(labels.wbc)) : say("sizeHelp");
+  let more = "";
+  if (labels) more = say("labels", reds(labels.rbc), whites(labels.wbc));
+  else if (source === "estimated") more = say("sizeHelp");
   if (state.method === "compare") {
     return `${say("aboutCompare")} ${say("onlyIn", alone(improved), alone(baseline))}`;
   }
   const { rbc, wbc } = finalCounts()[state.method];
   if (rbc + wbc === 0) return say("nothingHelp");
-  return `${say(state.method === "improved" ? "aboutImproved" : "aboutBaseline")} ${human}`;
+  return `${say(state.method === "improved" ? "aboutImproved" : "aboutBaseline")} ${more}`;
 }
 
 /** Write every text again. Called whenever the language or the state changes. */
@@ -204,7 +206,8 @@ function startCount() {
 
 function fail(error) {
   if (!(error instanceof Problem)) console.error(error);
-  state.problem = error instanceof Problem ? error.code : "unexpected";
+  // Codes without a sentence of their own can only come from a mistake in this page.
+  state.problem = error instanceof Problem && say(error.code) ? error.code : "unexpected";
   write();
 }
 
@@ -317,6 +320,15 @@ for (const button of document.querySelectorAll(".languages button")) {
   });
 }
 
+async function showResults() {
+  try {
+    state.results = await fetchResults();
+  } catch (error) {
+    if (error.code === "no_results") state.results = null;
+  }
+  drawResults($("results"), state.results);
+}
+
 async function start() {
   state.problem = null;
   write();
@@ -334,10 +346,7 @@ async function start() {
       return button;
     }),
   );
-  fetchResults().then((report) => {
-    state.results = report;
-    drawResults($("results"), report);
-  }, () => {});
+  showResults();
   const [first] = state.samples;
   if (first) await open({ id: first.id, url: sampleUrl(first.id), place: 0 });
 }
