@@ -5,7 +5,6 @@ const TEXT = {
     title: "Kan hücresi sayacı",
     improved: "Yeni yöntem",
     baseline: "Eski yöntem",
-    compare: "Karşılaştır",
     newShort: "Yeni",
     oldShort: "Eski",
     methodChoice: "Sayma yöntemi",
@@ -13,36 +12,17 @@ const TEXT = {
     sample: (n) => `Örnek ${n}`,
     language: "Dil",
     upload: "Görüntü yükle",
-    drop: "Fotoğrafı buraya bırakın",
-    split: "Eski ve yeni yöntemin çizgileri arasındaki sınır",
     photo: "Kan yayması fotoğrafı",
-    rows: "Bulunan hücreler, onarlı sıralar halinde",
 
     red: (n) => `${n} alyuvar`,
     white: (n) => `${n} akyuvar`,
-    noRed: "alyuvar yok",
     noWhite: "akyuvar yok",
     searching: "Hücreler aranıyor",
     failed: "Sayım yapılamadı",
-    nothing: "Hücre bulunamadı",
     nothingHelp: "Fotoğraf bulanık olabilir ya da büyütmesi çok farklıdır. Alyuvar boyunu değiştirmeyi ya da başka bir fotoğrafı deneyin.",
-    aboutImproved: "Görüntü işleme hücre adaylarını bulur, eğitilmiş bir sınıflandırıcı hangilerinin gerçek olduğuna karar verir.",
-    aboutBaseline: "Elle ayarlanmış ilk yöntem: fotoğrafta daire arar, sabit gri eşikleriyle karar verir.",
-    aboutCompare: "Çizginin solunda eski yöntemin, sağında yeni yöntemin bulduğu hücreler var.",
-    onlyIn: (fresh, old) =>
-      fresh + old === 0
-        ? "İki yöntem aynı hücreleri buldu."
-        : `${fresh} hücreyi yalnız yeni, ${old} hücreyi yalnız eski yöntem buldu.`,
-    labels: (red, white) => `Fotoğrafı etiketleyen insanlar ${red}, ${white} işaretlemiş.`,
-    labelMark: (n) => `etiket: ${n}`,
-    cell: (kind, n, score) =>
-      `${kind === "wbc" ? "Akyuvar" : "Alyuvar"} ${n}${score ? `, güven ${score}` : ""}`,
-    onlyNew: "yalnız yeni yöntem buldu",
-    onlyOld: "yalnız eski yöntem buldu",
 
     size: "Alyuvar boyu",
     sizeValue: (n) => `${n} piksel`,
-    sizeHelp: "Alyuvar boyu fotoğraftan tahmin edildi. Daire bir alyuvar kadar değilse düzeltin, sayım yenilenir.",
 
     not_an_image: "Bu dosya fotoğraf olarak açılamadı. JPG, PNG ya da WebP biçiminde bir dosya seçin.",
     too_large: "Dosya 10 MB sınırını aşıyor. Daha küçük bir kopyasını seçin.",
@@ -51,7 +31,6 @@ const TEXT = {
     unexpected: "Bu fotoğraf işlenirken bir hata oluştu. Yeniden deneyin ya da başka bir fotoğraf seçin.",
     retry: "Yeniden dene",
 
-    resultsTitle: (n) => `İki yöntemin de görmediği ${n} fotoğrafta sonuç`,
     resultsMissing: "Sonuçlar henüz ölçülmedi",
     resultsHow: "Şu komut iki yöntemi de test fotoğraflarında ölçer ve tabloyu buraya getirir:",
     redPlural: "Alyuvar",
@@ -70,13 +49,25 @@ const TEXT = {
     notMedical: "Tıbbi tanı aracı değildir.",
     source: "Fotoğraflar ve etiketler MIT lisanslı",
     sourceLink: "BCCD veri kümesinden",
+
+    intro: "Bu fotoğraftaki kan hücrelerini sayıyoruz.",
+    newSays: "Yeni yöntem her hücrenin gerçek kenarını buluyor.",
+    oldSays: "Eski yöntem her hücreyi daire sanıyor.",
+    redWord: () => "alyuvar",
+    whiteWord: () => "akyuvar",
+    down: "Eski yöntemle kıyaslayın",
+    sizeHelp: "Boy fotoğraftan tahmin edildi. Daire bir alyuvar kadar değilse düzeltin.",
+    resultsTitle: "Etiketli her 100 hücreden kaçını buluyor?",
+    resultsSub: (n) => `İki yöntemin de görmediği ${n} fotoğrafta ölçüldü.`,
+    honest: "Yeni yöntemin bulduklarının bir kısmı etiketlerde yok.",
+    honestUnclear: "Yeni yöntemin bulduklarının bir kısmı etiketlerde yok ve fotoğraf başına alyuvar sayısı belirgin biçimde iyileşmedi.",
+    details: "Ayrıntılar",
   },
 
   en: {
     title: "Blood cell counter",
     improved: "New method",
     baseline: "Old method",
-    compare: "Compare",
     newShort: "New",
     oldShort: "Old",
     methodChoice: "Counting method",
@@ -84,36 +75,17 @@ const TEXT = {
     sample: (n) => `Sample ${n}`,
     language: "Language",
     upload: "Upload a photo",
-    drop: "Drop the photo here",
-    split: "Border between the outlines of the old and the new method",
     photo: "Photo of a blood smear",
-    rows: "The cells that were found, in groups of ten",
 
     red: (n) => `${n} red ${n === 1 ? "cell" : "cells"}`,
     white: (n) => `${n} white ${n === 1 ? "cell" : "cells"}`,
-    noRed: "no red cells",
     noWhite: "no white cells",
     searching: "Looking for cells",
     failed: "The count did not run",
-    nothing: "No cells found",
     nothingHelp: "The photo may be blurred, or its magnification very different. Try changing the red cell size, or another photo.",
-    aboutImproved: "Image processing proposes cells, and a trained classifier decides which of them are real.",
-    aboutBaseline: "The first, hand-tuned method: it looks for circles and decides with fixed grey thresholds.",
-    aboutCompare: "Left of the line are the cells the old method found, right of it those of the new one.",
-    onlyIn: (fresh, old) =>
-      fresh + old === 0
-        ? "Both methods found the same cells."
-        : `${fresh} ${fresh === 1 ? "cell was" : "cells were"} found only by the new method, ${old} only by the old one.`,
-    labels: (red, white) => `The people who labelled this photo marked ${red} and ${white}.`,
-    labelMark: (n) => `labels: ${n}`,
-    cell: (kind, n, score) =>
-      `${kind === "wbc" ? "White cell" : "Red cell"} ${n}${score ? `, confidence ${score}` : ""}`,
-    onlyNew: "found only by the new method",
-    onlyOld: "found only by the old method",
 
     size: "Red cell size",
     sizeValue: (n) => `${n} pixels`,
-    sizeHelp: "The red cell size was estimated from the photo. If the circle does not match a red cell, adjust it and the count runs again.",
 
     not_an_image: "This file could not be opened as a photo. Choose a JPG, PNG or WebP file.",
     too_large: "The file is over the 10 MB limit. Choose a smaller copy.",
@@ -122,7 +94,6 @@ const TEXT = {
     unexpected: "Something went wrong with this photo. Try again, or choose another one.",
     retry: "Try again",
 
-    resultsTitle: (n) => `Results on ${n} photos neither method had seen`,
     resultsMissing: "The results have not been measured yet",
     resultsHow: "This command measures both methods on the test photos and brings the table here:",
     redPlural: "Red cells",
@@ -141,6 +112,19 @@ const TEXT = {
     notMedical: "Not a medical device.",
     source: "Photos and labels come from the MIT-licensed",
     sourceLink: "BCCD dataset",
+
+    intro: "We count the blood cells in this photo.",
+    newSays: "The new method finds the true edge of every cell.",
+    oldSays: "The old method takes every cell for a circle.",
+    redWord: (n) => (n === 1 ? "red cell" : "red cells"),
+    whiteWord: (n) => (n === 1 ? "white cell" : "white cells"),
+    down: "Compare with the old method",
+    sizeHelp: "The size was estimated from the photo. If the circle is not as large as a red cell, adjust it.",
+    resultsTitle: "How many of every 100 labelled cells does it find?",
+    resultsSub: (n) => `Measured on ${n} photos neither method had seen.`,
+    honest: "Some of what the new method finds is not in the labels.",
+    honestUnclear: "Some of what the new method finds is not in the labels, and the number of red cells per photo did not measurably improve.",
+    details: "Details",
   },
 };
 

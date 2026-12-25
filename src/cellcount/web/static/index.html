@@ -10,61 +10,68 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <main class="slide-page" data-method="improved">
-    <section class="stage" id="stage">
-      <div class="divider" id="divider">
-        <span class="handle">
-          <span data-text="oldShort"></span>
-          <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M6 1 1 6l5 5M1 6h22M18 1l5 5-5 5"/></svg>
-          <span data-text="newShort"></span>
-          <input type="range" id="split" min="0" max="100" value="50" data-label="split">
-        </span>
-      </div>
-      <p class="drop-hint" data-text="drop"></p>
-    </section>
+  <header class="bar">
+    <p data-text="title"></p>
+    <div class="languages" role="group" data-label="language">
+      <button type="button" lang="tr" value="tr" aria-label="Türkçe">TR</button>
+      <button type="button" lang="en" value="en" aria-label="English">EN</button>
+    </div>
+  </header>
 
-    <section class="desk">
-      <div class="verdict">
-        <h1 id="headline"></h1>
-        <p id="explanation"></p>
-      </div>
+  <main>
+    <div class="scroller" id="scroller">
+      <div class="pane" id="pane">
+        <div class="says">
+          <h1 class="intro" data-text="intro"></h1>
+          <p class="about" id="about"></p>
+        </div>
 
-      <div class="controls">
-        <fieldset class="methods">
-          <legend class="unseen" data-text="methodChoice"></legend>
-          <label><input type="radio" name="method" value="improved" checked><span data-text="improved"></span></label>
-          <label><input type="radio" name="method" value="baseline"><span data-text="baseline"></span></label>
-          <label><input type="radio" name="method" value="compare"><span data-text="compare"></span></label>
-        </fieldset>
+        <div class="stage" id="stage">
+          <div class="frame" id="frame"></div>
+        </div>
 
-        <div class="samples none" id="samples" role="group" data-label="samples"></div>
+        <div class="tally" aria-hidden="true">
+          <p><b id="red">0</b><span id="red-word"></span></p>
+          <p class="white"><b id="white">0</b><span id="white-word"></span></p>
+        </div>
 
-        <div class="own-photo">
-          <button type="button" class="pill" id="upload" data-text="upload"></button>
-          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
-          <div class="languages" role="group" data-label="language">
-            <button type="button" lang="tr" value="tr" aria-label="Türkçe">TR</button>
-            <button type="button" lang="en" value="en" aria-label="English">EN</button>
+        <div class="tools">
+          <button type="button" class="quiet down" id="down">
+            <span data-text="down"></span>
+            <svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1v13M1 9.5 6 14.5 11 9.5"/></svg>
+          </button>
+
+          <div class="kit" id="kit">
+            <fieldset class="switch">
+              <legend class="unseen" data-text="methodChoice"></legend>
+              <label><input type="radio" name="method" value="baseline"><span data-text="oldShort"></span></label>
+              <label><input type="radio" name="method" value="improved" checked><span data-text="newShort"></span></label>
+            </fieldset>
+
+            <div class="others">
+              <div class="samples" id="samples" role="group" data-label="samples"></div>
+              <button type="button" class="quiet" id="upload" data-text="upload"></button>
+              <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+
+            <div class="size-control" id="size" hidden>
+              <label for="radius" data-text="size"></label>
+              <input type="range" id="radius">
+              <output id="radius-value" for="radius"></output>
+              <p data-text="sizeHelp"></p>
+            </div>
+          </div>
+
+          <div class="problem" id="problem" role="alert" hidden>
+            <p id="problem-text"></p>
+            <button type="button" class="quiet" id="retry" data-text="retry" hidden></button>
           </div>
         </div>
-
-        <div class="size" id="size" hidden>
-          <label for="radius" data-text="size"></label>
-          <input type="range" id="radius" aria-describedby="explanation">
-          <output id="radius-value" for="radius"></output>
-        </div>
-
-        <div class="problem" id="problem" role="alert" hidden>
-          <p id="problem-text"></p>
-          <button type="button" class="pill" id="retry" data-text="retry" hidden></button>
-        </div>
       </div>
-    </section>
+    </div>
 
-    <section class="rows" id="rows" data-label="rows"></section>
+    <section class="results" id="results"></section>
   </main>
-
-  <section class="results" id="results"></section>
 
   <footer>
     <p><strong data-text="notMedical"></strong> <span data-text="source"></span>

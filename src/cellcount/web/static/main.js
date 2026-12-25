@@ -1,99 +1,66 @@
 // Holds what the page is showing and connects the parts to each other.
 
 import { Problem, analyze, checkFile, fetchResults, fetchSamples, sampleUrl } from "./api.js";
-import { arrange, curve } from "./cells.js";
-import { Count, calm } from "./count.js";
-import { Photo } from "./photo.js";
+import { Morph } from "./morph.js";
 import { drawResults } from "./results.js";
-import { Rows } from "./rows.js";
+import { counted, tracksOf } from "./shapes.js";
+import { Stage } from "./stage.js";
 import { chooseLanguage, language, say } from "./text.js";
 
 const SIZE_PAUSE = 300; // ms the size slider has to rest before the photo is counted again
+const OPENED_AT = 0.6; // share of the scroll after which the photo is fully open
+const DEMO_PAUSE = 1500; // ms the old method's circles stay before turning into the new outlines
 
 const $ = (id) => document.getElementById(id);
-const page = document.querySelector("main");
-const photo = new Photo($("stage"));
-const rows = new Rows($("rows"), point);
+const root = document.documentElement;
+const stage = new Stage($("frame"));
+
+// Without movement, or on a screen too low to pin anything, the page is one still column.
+const flat = matchMedia("(prefers-reduced-motion: reduce), (max-height: 33rem)");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 const state = {
   samples: [],
   results: undefined, // the measured results, or null once the server said there are none
-  method: "improved", // or "baseline" or "compare"
+  method: "improved", // or "baseline"
   current: null, // {id, place} for a sample, {file, url, place} for an upload
   answer: null, // what the server said about the current photo
-  cells: null, // the same, arranged for drawing
-  problem: null, // error code
+  tracks: [],
+  shown: null, // how many cells are on screen right now
+  problem: null, // error code of the photo on show
+  notice: null, // error code of a file that was turned away; the photo on show is still fine
 };
-let count = null; // the running count, if any
+let morph = null;
 let request = null; // the running request, so that a newer one can replace it
-let sizeTimer; // the count that waits for the size slider to come to rest
+let sizeTimer;
+let demo = "waiting"; // then a timer while it runs, then "over"
 
-// "no white cells" reads better than "0 white cells", except while the numbers are still running.
-const reds = (n) => (n === 0 && !count ? say("noRed") : say("red", n));
-const whites = (n) => (n === 0 && !count ? say("noWhite") : say("white", n));
+const side = () => (state.method === "improved" ? 1 : 0);
+const finalCount = () => counted(state.tracks, side);
+const sentence = ({ rbc, wbc }) =>
+  `${say("red", rbc)}, ${wbc ? say("white", wbc) : say("noWhite")}`;
 
 // --- Text ----------------------------------------------------------------------------------
 
-function part(className, text) {
-  const span = document.createElement("span");
-  span.className = className;
-  span.textContent = text;
-  return span;
+function writeNumbers(count) {
+  state.shown = count;
+  const known = state.answer !== null;
+  $("red").textContent = known ? count.rbc : "–";
+  $("white").textContent = known ? count.wbc : "–";
+  $("red-word").textContent = say("redWord", count.rbc);
+  $("white-word").textContent = say("whiteWord", count.wbc);
 }
 
-/** "18 alyuvar, 1 akyuvar" with the white cells in their own colour. */
-function tally({ rbc, wbc }) {
-  return [part("red", `${reds(rbc)},`), " ", part("white", whites(wbc))];
-}
-
-function writeHeadline(counts) {
-  const headline = $("headline");
-  headline.classList.toggle("both", state.method === "compare" && Boolean(counts));
-  if (!counts) {
-    headline.textContent = say(state.problem ? "failed" : "searching");
-  } else if (state.method === "compare") {
-    headline.replaceChildren(
-      ...["improved", "baseline"].map((method) => {
-        const line = part("line", `${say(method === "baseline" ? "oldShort" : "newShort")}: `);
-        line.append(...tally(counts[method]));
-        return line;
-      }),
-    );
-  } else if (counts[state.method].rbc + counts[state.method].wbc === 0 && !count) {
-    headline.textContent = say("nothing");
-  } else {
-    headline.replaceChildren(...tally(counts[state.method]));
-  }
-  for (const method of ["improved", "baseline"]) {
-    rows.setTotal(method, counts ? `${say("red", counts[method].rbc)}, ${say("white", counts[method].wbc)}` : "");
-  }
-}
-
-function finalCounts() {
-  if (!state.answer) return null;
-  const { improved, baseline } = state.answer.methods;
-  return { improved: improved.counts, baseline: baseline.counts };
-}
-
-function explanation() {
-  if (!state.answer) return "";
-  const { labels, cell_radius_source: source } = state.answer;
-  const { improved, baseline } = state.cells;
-  const alone = (cells) => [...cells.rbc, ...cells.wbc].filter((cell) => !cell.partner).length;
-  let more = "";
-  if (labels) more = say("labels", reds(labels.rbc), whites(labels.wbc));
-  else if (source === "estimated") more = say("sizeHelp");
-  if (state.method === "compare") {
-    return `${say("aboutCompare")} ${say("onlyIn", alone(improved), alone(baseline))}`;
-  }
-  const { rbc, wbc } = finalCounts()[state.method];
+function about() {
+  if (!state.answer) return say(state.problem ? "failed" : "searching");
+  const { rbc, wbc } = finalCount();
   if (rbc + wbc === 0) return say("nothingHelp");
-  return `${say(state.method === "improved" ? "aboutImproved" : "aboutBaseline")} ${more}`;
+  return say(state.method === "improved" ? "newSays" : "oldSays");
 }
 
 /** Write every text again. Called whenever the language or the state changes. */
 function write() {
-  document.documentElement.lang = language;
+  root.lang = language;
   document.title = say("title");
   for (const element of document.querySelectorAll("[data-text]")) {
     element.textContent = say(element.dataset.text);
@@ -104,57 +71,46 @@ function write() {
   for (const button of document.querySelectorAll(".languages button")) {
     button.ariaPressed = button.value === language;
   }
-  [...$("samples").querySelectorAll("button")].forEach((button, i) => {
+  [...$("samples").children].forEach((button, i) => {
     button.ariaLabel = say("sample", i + 1);
+    button.ariaCurrent = !state.current?.file && state.current?.place === i ? "true" : null;
   });
-  if (photo.image) photo.image.alt = say("photo");
-  if (!count) writeHeadline(finalCounts());
-  $("explanation").textContent = explanation();
-  rows.translate(state.method === "compare");
+  if (stage.image) stage.image.alt = state.answer ? `${say("photo")}: ${sentence(finalCount())}` : say("photo");
+  writeNumbers(state.shown ?? { rbc: 0, wbc: 0 });
+  $("about").textContent = about();
+  // A whole paragraph of advice does not fit in the size of the headline sentence.
+  $("about").classList.toggle("long", state.answer !== null && finalCount().rbc + finalCount().wbc === 0);
   writeSize();
   $("size").hidden = !(state.answer && state.current.file);
-  $("problem").hidden = !state.problem;
-  $("problem-text").textContent = state.problem ? say(state.problem) : "";
+  const trouble = state.problem ?? state.notice;
+  $("pane").classList.toggle("failed", state.problem !== null);
+  $("problem").hidden = !trouble;
+  $("problem-text").textContent = trouble ? say(trouble) : "";
   $("retry").hidden = !["offline", "unexpected"].includes(state.problem);
   drawResults($("results"), state.results);
 }
 
+function announce() {
+  if (state.answer) $("announcement").textContent = `${about()} ${sentence(finalCount())}.`;
+}
+
 // --- Showing a photo -----------------------------------------------------------------------
 
-function finishCount() {
-  count?.finish();
-}
-
-function markSample() {
-  const { place, file } = state.current;
-  $("samples").style.setProperty("--place", place);
-  $("samples").classList.toggle("none", Boolean(file));
-  [...$("samples").querySelectorAll("button")].forEach((button, i) => {
-    button.ariaCurrent = i === place && !file ? "true" : null;
-  });
-}
-
-/** Slide a photo in, have it counted, and play the count. */
+/** Fade a photo in, have it counted, and let its cells appear. */
 async function open(next) {
   clearTimeout(sizeTimer);
-  finishCount();
-  point(null);
-  const previous = state.current;
-  const moves = previous && previous.url !== next.url && !calm.matches;
-  const direction = moves ? Math.sign(next.place - previous.place) || 1 : 0;
-  if (previous?.file && previous !== next) URL.revokeObjectURL(previous.url);
-  Object.assign(state, { current: next, answer: null, cells: null, problem: null });
-  rows.build(rows.length, null); // same length, so that nothing jumps meanwhile
-  markSample();
+  if (state.current?.file && state.current !== next) URL.revokeObjectURL(state.current.url);
+  Object.assign(state, { current: next, answer: null, tracks: [], shown: null, problem: null, notice: null });
+  morph?.stop();
   write();
-  const shown = photo.show(next.url, say("photo"), direction);
-  await runAnalysis(null, shown);
+  const shown = stage.show(next.url, say("photo"), !calm.matches);
+  await runAnalysis(next.radius ?? null, shown);
 }
 
 async function runAnalysis(cellRadius, shown = Promise.resolve()) {
   request?.abort();
   const own = (request = new AbortController());
-  page.setAttribute("aria-busy", "true");
+  $("pane").setAttribute("aria-busy", "true");
   try {
     const [answer] = await Promise.all([analyze(state.current, cellRadius, own.signal), shown]);
     if (own.signal.aborted) return;
@@ -163,125 +119,118 @@ async function runAnalysis(cellRadius, shown = Promise.resolve()) {
     if (own.signal.aborted) return;
     fail(error);
   } finally {
-    if (request === own) page.removeAttribute("aria-busy");
+    if (request === own) $("pane").removeAttribute("aria-busy");
   }
 }
 
 function receive(answer) {
   state.answer = answer;
   state.problem = null;
-  state.cells = arrange(answer.methods);
-  document.documentElement.style.setProperty("--ground", answer.ground);
-  page.dataset.size = answer.cell_radius_source;
-  photo.draw(state.cells);
-  rows.fill(state.cells, answer.labels, photo.image, answer.cell_radius);
+  state.tracks = tracksOf(answer.methods);
+  root.style.setProperty("--glass", answer.ground);
+  morph?.stop();
+  stage.layer.replaceChildren();
+  morph = new Morph(stage.layer, state.tracks, answer.width, answer.height, writeNumbers);
+  morph.turn(side(), false);
+  morph.reveal(!calm.matches && !document.hidden);
   prepareSize();
-  startCount();
   write();
   announce();
 }
 
-/** Tell screen readers the numbers of what is shown now. */
-function announce() {
-  const counts = finalCounts();
-  if (!counts) return;
-  const spoken = (method) => {
-    const { rbc, wbc } = counts[method];
-    return `${say(method)}: ${say("red", rbc)}, ${say("white", wbc)}`;
-  };
-  $("announcement").textContent =
-    state.method === "compare"
-      ? `${say("compare")}. ${spoken("improved")}. ${spoken("baseline")}.`
-      : spoken(state.method);
-}
-
-function startCount() {
-  if (calm.matches || document.hidden) return;
-  const chosen = state.method === "baseline" ? "baseline" : "improved";
-  const other = chosen === "improved" ? "baseline" : "improved";
-  const all = ({ rbc, wbc }) => [...rbc, ...wbc];
-  const soFar = { improved: { rbc: 0, wbc: 0 }, baseline: { rbc: 0, wbc: 0 } };
-  const own = (count = new Count({
-    photo,
-    rows,
-    cells: all(state.cells[chosen]),
-    others: all(state.cells[other]),
-    rejected: state.answer.methods[chosen].rejected.map((d) => ({ ...d, path: curve(d.outline) })),
-    onArrival: (cell) => {
-      if (count !== own) return;
-      soFar[cell.method][cell.kind] += 1;
-      writeHeadline(soFar);
-    },
-  }));
-  writeHeadline(soFar);
-  own.finished.then(() => {
-    if (count !== own) return;
-    count = null;
-    writeHeadline(finalCounts());
-  });
+// Codes without a sentence of their own can only come from a mistake in this page.
+function codeOf(error) {
+  if (!(error instanceof Problem)) console.error(error);
+  return error instanceof Problem && say(error.code) ? error.code : "unexpected";
 }
 
 function fail(error) {
-  if (!(error instanceof Problem)) console.error(error);
-  // Codes without a sentence of their own can only come from a mistake in this page.
-  state.problem = error instanceof Problem && say(error.code) ? error.code : "unexpected";
+  state.problem = codeOf(error);
   write();
 }
 
-// --- Pointing at a cell --------------------------------------------------------------------
+// --- Old and new ---------------------------------------------------------------------------
 
-function point(cell) {
-  if (count) return;
-  rows.lift(cell);
-  photo.light(cell);
+function choose(method) {
+  state.method = method;
+  state.notice = null;
+  document.querySelector(`[name=method][value=${method}]`).checked = true;
+  morph?.turn(side(), !calm.matches);
+  write();
+  announce();
 }
 
-$("stage").addEventListener("pointerover", (event) => {
-  if (count || state.method === "compare") return;
-  rows.lift(event.target.closest(".outline")?.cell ?? null);
-});
-$("stage").addEventListener("pointerleave", (event) => {
-  if (event.pointerType === "mouse") rows.lift(null);
-});
-$("stage").addEventListener("pointerdown", () => {
-  finishCount();
-  photo.light(null);
-});
+/** Returns whether the demonstration was in the middle of showing the old method. */
+function endDemo() {
+  const running = typeof demo === "number";
+  if (running) clearTimeout(demo);
+  demo = "over";
+  return running;
+}
 
-// --- Method and comparison -----------------------------------------------------------------
+/** The visitor turned to something else: do not leave them on the side they never chose. */
+function interruptDemo() {
+  if (endDemo()) choose("improved");
+}
+
+/** Once, when the photo has opened: show the circles, then let them turn into the real edges. */
+function playDemo() {
+  if (demo !== "waiting" || !state.answer || flat.matches) return;
+  choose("baseline");
+  demo = setTimeout(() => {
+    endDemo();
+    choose("improved");
+  }, DEMO_PAUSE + 1500);
+}
 
 for (const radio of document.querySelectorAll("[name=method]")) {
-  radio.addEventListener("change", () => {
-    finishCount();
-    state.method = radio.value;
-    page.dataset.method = radio.value;
-    write();
-    announce();
-  });
+  // A click also counts when it lands on the side the demonstration has just chosen.
+  radio.addEventListener("click", endDemo);
+  radio.addEventListener("change", () => choose(radio.value));
 }
 
-function split(share) {
-  $("split").value = share;
-  $("stage").style.setProperty("--split", `${$("split").value}%`);
+// --- Scrolling opens the view --------------------------------------------------------------
+
+function scrolled() {
+  const still = flat.matches;
+  root.classList.toggle("flat", still);
+  const { top, height } = $("scroller").getBoundingClientRect();
+  const room = height - $("pane").offsetHeight;
+  const progress = still || room <= 0 ? 1 : Math.min(1, Math.max(0, -top / room / OPENED_AT));
+  stage.lens(still ? 1 : progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2);
+  const closing = progress <= 0.5 && $("pane").classList.contains("open");
+  $("pane").classList.toggle("open", progress > 0.5);
+  // The controls vanish; the keyboard must not stay on one of them.
+  if (closing && $("kit").contains(document.activeElement)) $("down").focus({ preventScroll: true });
+  if (progress > 0.95) playDemo();
 }
 
-function dragSplit(event) {
-  if (state.method !== "compare" || event.buttons !== 1) return;
-  const { left, width } = $("stage").getBoundingClientRect();
-  $("stage").classList.add("dragging");
-  split((100 * (event.clientX - left)) / width);
+/** Scroll to where the photo is fully open and the switch is in reach. */
+function openView() {
+  if (flat.matches) return;
+  const { top, height } = $("scroller").getBoundingClientRect();
+  const room = height - $("pane").offsetHeight;
+  scrollTo({ top: scrollY + top + room * 0.75, behavior: "smooth" });
 }
-$("stage").addEventListener("pointerdown", dragSplit);
-$("stage").addEventListener("pointermove", dragSplit);
-for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
-  $("stage").addEventListener(type, () => $("stage").classList.remove("dragging"));
-}
-$("split").addEventListener("input", (event) => split(event.target.value));
+
+addEventListener("scroll", scrolled, { passive: true });
+addEventListener("resize", scrolled);
+flat.addEventListener("change", scrolled);
+$("down").addEventListener("click", (event) => {
+  openView();
+  // Pressed by keyboard: the button is about to vanish, so go on to the switch.
+  if (event.detail === 0) document.querySelector("[name=method]:checked").focus({ preventScroll: true });
+});
+// The controls are invisible in the round view; a keyboard that reaches one opens the view.
+$("kit").addEventListener("focusin", () => {
+  if (!$("pane").classList.contains("open")) openView();
+});
 
 // --- Own photos ----------------------------------------------------------------------------
 
 async function openFile(file) {
   if (!file) return;
+  interruptDemo();
   try {
     checkFile(file);
     const url = URL.createObjectURL(file);
@@ -290,7 +239,8 @@ async function openFile(file) {
     });
     await open({ file, url, place: state.samples.length });
   } catch (error) {
-    fail(error);
+    state.notice = codeOf(error);
+    write();
   }
 }
 
@@ -301,8 +251,8 @@ $("file").addEventListener("change", (event) => {
 });
 
 // A photo dropped beside the target must not make the browser leave the page.
-window.addEventListener("dragover", (event) => event.preventDefault());
-window.addEventListener("drop", (event) => event.preventDefault());
+addEventListener("dragover", (event) => event.preventDefault());
+addEventListener("drop", (event) => event.preventDefault());
 $("stage").addEventListener("dragover", () => $("stage").classList.add("dropping"));
 $("stage").addEventListener("dragleave", () => $("stage").classList.remove("dropping"));
 $("stage").addEventListener("drop", (event) => {
@@ -310,13 +260,16 @@ $("stage").addEventListener("drop", (event) => {
   openFile(event.dataTransfer.files[0]);
 });
 
+// --- Size of a red cell, for uploads -------------------------------------------------------
+
 function prepareSize() {
   const { width, height, cell_radius: radius } = state.answer;
   const longest = Math.max(width, height); // the server accepts no larger radius
   const step = Math.max(1, Math.round(longest / 640));
   const max = Math.min(longest, Math.max(160 * step, radius));
-  Object.assign($("radius"), { min: 4 * step, max, step, value: radius });
-  showSize();
+  Object.assign($("radius"), { min: 4 * step, max, step });
+  // A size the visitor chose is already on the slider, or they have moved on from it since.
+  if (state.answer.cell_radius_source !== "manual") $("radius").value = radius;
 }
 
 function writeSize() {
@@ -325,16 +278,16 @@ function writeSize() {
   $("radius").ariaValueText = text;
 }
 
-function showSize() {
-  photo.showSize(Number($("radius").value), state.cells.improved.rbc);
+$("radius").addEventListener("input", () => {
   writeSize();
-}
-
-$("radius").addEventListener("input", showSize);
+  stage.showSize(Number($("radius").value), state.tracks);
+});
+$("radius").addEventListener("blur", () => stage.showSize(null));
 $("radius").addEventListener("change", () => {
   const radius = Number($("radius").value);
+  state.current.radius = radius; // so that "try again" keeps it
   clearTimeout(sizeTimer);
-  request?.abort(); // its answer would move the slider back
+  request?.abort(); // its count is for a size that is no longer wanted
   sizeTimer = setTimeout(() => runAnalysis(radius), SIZE_PAUSE);
 });
 
@@ -359,6 +312,7 @@ async function showResults() {
 async function start() {
   state.problem = null;
   write();
+  scrolled();
   try {
     state.samples = await fetchSamples();
   } catch (error) {
@@ -369,13 +323,17 @@ async function start() {
       const button = document.createElement("button");
       button.type = "button";
       button.append(Object.assign(new Image(), { src: sampleUrl(id), alt: "" }));
-      button.addEventListener("click", () => open({ id, url: sampleUrl(id), place }));
+      button.addEventListener("click", () => {
+        interruptDemo();
+        open({ id, url: sampleUrl(id), place });
+      });
       return button;
     }),
   );
   showResults();
   const [first] = state.samples;
   if (first) await open({ id: first.id, url: sampleUrl(first.id), place: 0 });
+  scrolled();
 }
 
 $("retry").addEventListener("click", () => (state.current ? open(state.current) : start()));
