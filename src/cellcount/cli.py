@@ -1,0 +1,44 @@
+"""One command per step, so every number in the README can be produced again."""
+
+import argparse
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="cellcount", description="Count blood cells.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("download", help="fetch the BCCD dataset (about 8 MB) into data/")
+    commands.add_parser("split", help="find photos of the same field and divide the images")
+    commands.add_parser("audit", help="measure what is missing or wrong in the labels")
+    commands.add_parser("train", help="train the candidate classifier")
+    evaluate = commands.add_parser("evaluate", help="score every method against the labels")
+    evaluate.add_argument("--part", choices=("train", "val", "test"), default="val")
+    serve = commands.add_parser("serve", help="open the web interface")
+    serve.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+
+    # Imported late so that `cellcount serve` does not wait for the training libraries.
+    match args.command:
+        case "download":
+            from cellcount.dataset import download
+
+            download()
+        case "split":
+            from cellcount.splits import write_split
+
+            write_split()
+        case "audit":
+            from cellcount.audit import write_audit
+
+            write_audit()
+        case "train":
+            from cellcount.train import train
+
+            train()
+        case "evaluate":
+            from cellcount.evaluate import write_evaluation
+
+            write_evaluation(args.part)
+        case "serve":
+            import uvicorn
+
+            uvicorn.run("cellcount.web.app:app", host="127.0.0.1", port=args.port)

@@ -1,0 +1,49 @@
+[project]
+name = "blood-cell-counter"
+version = "0.1.0"
+description = "Counting red and white blood cells with classical computer vision: a hand-tuned Hough baseline against watershed plus a trained classifier."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Selim Şen" }]
+dependencies = [
+    "fastapi>=0.168.4",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "python-multipart>=0.0.37",
+    "scikit-image>=0.26.0",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+cellcount = "cellcount.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cellcount"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "playwright>=1.66.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
