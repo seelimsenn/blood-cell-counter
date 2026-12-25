@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
+from cellcount import baseline
 from cellcount.baseline import count_cells
 
 BACKGROUND = (225, 225, 225)
@@ -98,3 +99,30 @@ def test_blank_images_have_no_cells(variant, shape):
 def test_unknown_variant_is_an_error():
     with pytest.raises(ValueError, match="variant"):
         count_cells(smear(), variant="best")
+
+
+def test_rescaling_never_blows_the_image_up_beyond_the_limit(monkeypatch):
+    seen = []
+
+    def remember(image, open_first):
+        seen.append(image.shape)
+        return [], [], []
+
+    monkeypatch.setattr(baseline, "_find", remember)
+    baseline.count_cells(np.full((300, 400, 3), 200, np.uint8), cell_radius=2)
+
+    assert max(seen[0][:2]) == baseline.LARGEST_SIDE
+
+
+def test_the_tuned_radius_decides_how_far_the_image_is_shrunk(monkeypatch):
+    seen = []
+
+    def remember(image, open_first):
+        seen.append(image.shape[:2])
+        return [], [], []
+
+    monkeypatch.setattr(baseline, "_find", remember)
+    photo = np.full((300, 400, 3), 200, np.uint8)
+    baseline.count_cells(photo, cell_radius=40, tuned_radius=20)
+
+    assert seen == [(150, 200)]

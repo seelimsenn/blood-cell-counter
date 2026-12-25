@@ -14,8 +14,13 @@ from cellcount.types import CountResult, Detection, Kind
 
 Variant = Literal["original", "fixed", "rescaled"]
 
-TUNED_CELL_RADIUS = 17
-"""Radius in pixels of a typical red cell in the photo the constants were tuned on."""
+TUNED_CELL_RADIUS = 18.1
+"""Typical red cell radius in the photo the constants were tuned on, measured with
+`scale.estimate_cell_radius`. That is the same unit as BCCD_CELL_RADIUS (half a label box), so
+the two can be divided. `cellcount sweep` shows how much the baseline depends on this number."""
+LARGEST_SIDE = 2400
+"""Rescaling never makes the image larger than this: a tiny `cell_radius` would otherwise ask
+for gigabytes of memory."""
 
 BACKGROUND_GRAY = 210
 WBC_GRAY_MAX = 143
@@ -40,13 +45,14 @@ def count_cells(
     image_bgr: np.ndarray,
     cell_radius: float = BCCD_CELL_RADIUS,
     variant: Variant = "rescaled",
+    tuned_radius: float = TUNED_CELL_RADIUS,
 ) -> CountResult:
     """Count cells the original way.
 
     original: as first written, including a slip that discards the morphological opening.
     fixed:    the same with that one line corrected.
     rescaled: fixed, on an image resized so that a red cell has the size the constants expect.
-              Only this variant looks at `cell_radius`.
+              Only this variant looks at `cell_radius` and `tuned_radius`.
     """
     if variant not in get_args(Variant):
         raise ValueError(f"variant must be one of {get_args(Variant)}, not {variant!r}")
@@ -54,7 +60,7 @@ def count_cells(
     height, width = image_bgr.shape[:2]
     scale = 1.0
     if variant == "rescaled":
-        scale = TUNED_CELL_RADIUS / cell_radius
+        scale = min(tuned_radius / cell_radius, LARGEST_SIDE / max(height, width))
         size = max(1, round(width * scale)), max(1, round(height * scale))
         image_bgr = cv2.resize(image_bgr, size, interpolation=cv2.INTER_AREA)
 
