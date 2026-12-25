@@ -3,11 +3,12 @@
 import cv2
 import numpy as np
 
+# Typical colours in BCCD (blue, green, red). White cells absorb green and red, but no blue.
 BACKGROUND = (208, 212, 210)
 RED_CELL = (155, 150, 180)
 PALE_CENTRE = (180, 180, 200)
-CYTOPLASM = (200, 160, 185)
-NUCLEUS = (185, 80, 125)
+CYTOPLASM = (208, 165, 185)
+NUCLEUS = (208, 112, 148)
 RADIUS = 48
 """Radius of the drawn red cells: a label box around one would be about 105 px wide."""
 
