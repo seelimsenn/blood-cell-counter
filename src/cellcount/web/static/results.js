@@ -74,6 +74,10 @@ export function drawResults(section, report) {
     table("wbc", say("whitePlural"), all.methods),
   );
   const notes = element("div", element("p", say("resultsMeaning")), "notes");
+  // A bold number reads as "better", which the data does not support if the interval of the
+  // difference includes zero.
+  const [low, high] = all.improved_minus_rescaled?.rbc.count_mae.interval ?? [];
+  if (low < 0 && high > 0) notes.append(element("p", say("resultsUnclear")));
   const certain = seeminglyCertain(all.methods);
   if (certain) {
     const cells = say(certain.kind === "wbc" ? "white" : "red", certain.labelled);

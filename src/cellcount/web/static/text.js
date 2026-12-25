@@ -61,6 +61,7 @@ const TEXT = {
     f1: "F1, bu iki payın dengesi",
     countError: "Fotoğraf başına sayım hatası",
     resultsMeaning: "Paylar 1’e, sayım hatası 0’a ne kadar yakınsa o kadar iyi. F1’in altındaki aralık, başka fotoğraflar seçilseydi değerin ne kadar oynayabileceğini gösterir (%95 güven aralığı).",
+    resultsUnclear: "Alyuvar sayım hatasındaki fark küçük ve belirsiz: güven aralığı sıfırı içeriyor. Yeni yöntem daha çok hücre buluyor, ama fotoğraf başına sayıda daha isabetli olduğu söylenemez.",
     resultsCertain: (cells) =>
       `1,00–1,00 aralığı kesinlik demek değildir. Örnek küçüktür (etiketlerde ${cells}) ve neredeyse hiç hata içermez; aynı fotoğraflardan yeniden örnek çekmek, içlerinde olmayan bir hatayı gösteremez. Başka fotoğraflarda hata çıkabilir.`,
     resultsLabels: (n, old, fresh) =>
@@ -131,6 +132,7 @@ const TEXT = {
     f1: "F1, the balance of the two",
     countError: "Counting error per photo",
     resultsMeaning: "The closer the shares are to 1 and the counting error to 0, the better. The range under F1 shows how far it could move had other photos been drawn (95% confidence interval).",
+    resultsUnclear: "The difference in the red cell counting error is small and uncertain: its confidence interval includes zero. The new method finds more cells, but it cannot be said to get the count per photo closer.",
     resultsCertain: (cells) =>
       `A range of 1.00–1.00 is not certainty. The sample is small (${cells} in the labels) with next to no mistakes in it, and redrawing from the same photos cannot show a mistake they do not contain. Other photos could.`,
     resultsLabels: (n, old, fresh) =>
