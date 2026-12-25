@@ -21,7 +21,7 @@ SAME_CELL = {"rbc": 0.7, "wbc": 0.5}
 Stricter than the 0.5 of the evaluation for red cells, so that among several outlines of one
 cell the best one scores highest."""
 OTHER_PLACE = 0.45
-"""Between this and SAME_CELL an outline is half right and teaches nothing clear."""
+"""A red cell outline between this and SAME_CELL["rbc"] is half right and teaches nothing."""
 EXPLAINED = 0.6
 MOSTLY_EMPTY = 0.7
 

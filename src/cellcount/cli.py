@@ -12,6 +12,7 @@ def main() -> None:
     commands.add_parser("train", help="train the candidate classifier")
     evaluate = commands.add_parser("evaluate", help="score every method against the labels")
     evaluate.add_argument("--part", choices=("train", "val", "test"), default="val")
+    commands.add_parser("sweep", help="how much the val scores depend on two chosen settings")
     serve = commands.add_parser("serve", help="open the web interface")
     serve.add_argument("--port", type=int, default=8471)
     args = parser.parse_args()
@@ -38,6 +39,10 @@ def main() -> None:
             from cellcount.evaluate import write_evaluation
 
             write_evaluation(args.part)
+        case "sweep":
+            from cellcount.sweep import write_sweep
+
+            write_sweep()
         case "serve":
             import uvicorn
 
