@@ -19,7 +19,8 @@ from cellcount.types import CountResult, Detection
 
 MODEL_FILE = Path(__file__).parent / "model" / "classifier.joblib"
 
-MIN_SCORE = 0.85
+MIN_SCORE = 0.8
+"""Best RBC F1 on the validation images, among 0.3 to 0.95."""
 MAX_OVERLAP = 0.3
 """Two cells that overlap more than this (IoU of their boxes) are taken to be the same one."""
 LARGEST_SIDE = 1600
