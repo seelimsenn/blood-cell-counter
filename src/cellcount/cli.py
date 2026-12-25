@@ -13,7 +13,7 @@ def main() -> None:
     evaluate = commands.add_parser("evaluate", help="score every method against the labels")
     evaluate.add_argument("--part", choices=("train", "val", "test"), default="val")
     serve = commands.add_parser("serve", help="open the web interface")
-    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--port", type=int, default=8471)
     args = parser.parse_args()
 
     # Imported late so that `cellcount serve` does not wait for the training libraries.
@@ -41,4 +41,5 @@ def main() -> None:
         case "serve":
             import uvicorn
 
+            print(f"Open http://127.0.0.1:{args.port} in a browser. Ctrl+C stops the server.")
             uvicorn.run("cellcount.web.app:app", host="127.0.0.1", port=args.port)
