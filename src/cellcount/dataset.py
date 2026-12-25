@@ -19,10 +19,12 @@ from cellcount.types import Box, box_area, iou
 
 COMMIT = "d272fb14cdff6e473fafeeeba32aba5f560e9e43"
 URL = f"https://codeload.github.com/Shenggan/BCCD_Dataset/zip/{COMMIT}"
-CONTENT_DIGEST = "647fe9112b4cffb7ec1c3bab92c5cc781e42901c8e9cb1880b0ec88a5c50358d"
+CONTENT_DIGEST = "bd1c0f0fd7b596e2771fcf2b1ea6ab5efc827c6b41ab5a1c36da5688520bd853"
 
-WANTED = re.compile(r"[^/]+/(?:BCCD/(JPEGImages|Annotations)/([\w-]+\.(?:jpg|xml))|(LICENSE))$")
-FOLDERS = {"JPEGImages": "images", "Annotations": "annotations"}
+WANTED = re.compile(
+    r"[^/]+/(?:BCCD/(JPEGImages|Annotations|ImageSets/Main)/([\w-]+\.(?:jpg|xml|txt))|(LICENSE))$"
+)
+FOLDERS = {"JPEGImages": "images", "Annotations": "annotations", "ImageSets/Main": "lists"}
 
 SAME_CELL_IOU = 0.9
 """Two boxes of one kind that overlap this much are one cell that was labelled twice."""

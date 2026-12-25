@@ -37,13 +37,14 @@ def archive(files: dict[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def test_extract_archive_keeps_only_images_annotations_and_licence(tmp_path):
+def test_extract_archive_keeps_only_images_annotations_lists_and_licence(tmp_path):
     raw = archive(
         {
             "LICENSE": b"MIT",
             "export.py": b"print()",
             "BCCD/JPEGImages/BloodImage_00001.jpg": b"jpg",
             "BCCD/Annotations/BloodImage_00001.xml": XML.encode(),
+            "BCCD/ImageSets/Main/test.txt": b"BloodImage_00001\n",
         }
     )
     extract_archive(raw, tmp_path, expected_digest=None)
@@ -52,6 +53,7 @@ def test_extract_archive_keeps_only_images_annotations_and_licence(tmp_path):
         "LICENSE",
         "annotations/BloodImage_00001.xml",
         "images/BloodImage_00001.jpg",
+        "lists/test.txt",
     ]
 
 
