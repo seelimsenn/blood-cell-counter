@@ -75,6 +75,7 @@ export class Count {
       this.#play(cutouts[i], 0, this.departure(i), { visibility: ["hidden", "hidden"] });
       this.#play(cutouts[i], this.departure(i), TRAVEL, {
         transform: [`${move} scale(${start.width / slot.width})`, "none"],
+        zIndex: [4, 4], // above the photo, which stays pinned on small screens
         easing: TRAVEL_EASING,
       }).then(() => onArrival(cell));
     });
