@@ -5,7 +5,7 @@ measuring how well it works. It starts from a small hand-tuned OpenCV script, ke
 as the baseline, and compares it with candidate detection plus a trained scikit-learn classifier.
 No deep learning.
 
-![The web app counting a photo, switching photos and comparing both methods](docs/demo.gif)
+![The web app: a round microscope view opens into the photo, and the old method's circles turn into the true cell edges](docs/demo.gif)
 
 **This is a learning project, not a medical device.** Do not use it for diagnosis.
 
@@ -23,6 +23,11 @@ uv run cellcount serve
 
 Then open http://127.0.0.1:8471. Six sample photos and the trained model are in the repository,
 so the app works without downloading anything. The interface is in English and Turkish.
+
+The page shows one thing: the old method takes every cell for a circle, the new one finds its
+edge. Scroll and the round view opens into the photo; the switch morphs the outlines of one
+method into those of the other. Both sets of outlines are the methods' real output, the frames
+in between are only the transition.
 
 To reproduce the numbers, fetch the dataset (about 8 MB) and run the steps:
 
@@ -57,6 +62,8 @@ uv run cellcount evaluate --part test
 ```bash
 uv run pytest
 ```
+
+The test of the outline geometry needs [Node.js](https://nodejs.org/) and is skipped without it.
 
 ## Results
 
