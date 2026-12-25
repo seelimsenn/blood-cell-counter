@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 from smears import RADIUS, RED_CELL, draw_red_cell, draw_white_cell, empty_smear
 
-from cellcount.candidates import WORKING_RADIUS, find_candidates
+from cellcount.candidates import DIRECTIONS, WORKING_RADIUS, find_candidates, sample_star
 from cellcount.stain import measure_stain
 from cellcount.types import iou
 
@@ -71,3 +71,18 @@ def test_touching_white_cells_are_also_proposed_one_by_one():
     draw_white_cell(image, 375, 240, radius=75)
     assert best_iou(image, square(230, 240, 75)) > 0.7
     assert best_iou(image, square(375, 240, 75)) > 0.7
+
+
+def test_more_candidates_than_one_opencv_map_can_hold_are_read_alike():
+    """cv2.remap takes fewer than 32767 rows; a photo full of dots has more candidates."""
+    image = np.random.default_rng(0).random((60, 80), np.float32)
+    x = np.linspace(0, 79, 40_000, dtype=np.float32)
+    y = np.linspace(0, 59, 40_000, dtype=np.float32)
+    distances = np.arange(3, dtype=np.float32)
+
+    values, inside = sample_star(image, x, y, distances)
+    last, last_inside = sample_star(image, x[-5:], y[-5:], distances)
+
+    assert values.shape == inside.shape == (40_000, DIRECTIONS, 3)
+    np.testing.assert_array_equal(values[-5:], last)
+    np.testing.assert_array_equal(inside[-5:], last_inside)

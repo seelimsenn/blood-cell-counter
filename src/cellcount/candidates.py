@@ -23,6 +23,9 @@ RAYS = np.stack([np.cos(ANGLES), np.sin(ANGLES)], axis=1).astype(np.float32)
 EMPTY = 0.3
 """Below this share of the stain of a typical red cell a pixel is background."""
 
+REMAP_ROWS = 32_000
+"""cv2.remap takes fewer than 32767 rows, and a photo full of dots has more candidates."""
+
 
 @dataclass(frozen=True, slots=True)
 class Candidates:
@@ -125,12 +128,18 @@ def sample_star(image: np.ndarray, x: np.ndarray, y: np.ndarray, distances: np.n
     if len(x) == 0:
         return np.zeros(distances.shape, np.float32), np.zeros(distances.shape, bool)
     flat = len(x), -1
-    values = cv2.remap(
-        image,
-        to_x.reshape(flat),
-        to_y.reshape(flat),
-        cv2.INTER_LINEAR,
-        borderMode=cv2.BORDER_REPLICATE,
+    map_x, map_y = to_x.reshape(flat), to_y.reshape(flat)
+    values = np.concatenate(
+        [
+            cv2.remap(
+                image,
+                map_x[start : start + REMAP_ROWS],
+                map_y[start : start + REMAP_ROWS],
+                cv2.INTER_LINEAR,
+                borderMode=cv2.BORDER_REPLICATE,
+            )
+            for start in range(0, len(x), REMAP_ROWS)
+        ]
     )
     height, width = image.shape
     inside = (to_x >= 0) & (to_x <= width - 1) & (to_y >= 0) & (to_y <= height - 1)
