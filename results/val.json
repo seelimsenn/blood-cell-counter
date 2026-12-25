@@ -140,22 +140,22 @@
    "improved": {
     "rbc": {
      "labelled": 842,
-     "counted": 1004,
-     "tp": 699,
-     "fp": 305,
-     "fn": 143,
-     "precision": 0.6962,
-     "recall": 0.8302,
-     "f1": 0.7573,
-     "count_mae": 3.8356,
-     "count_bias": 2.2192,
+     "counted": 1059,
+     "tp": 721,
+     "fp": 338,
+     "fn": 121,
+     "precision": 0.6808,
+     "recall": 0.8563,
+     "f1": 0.7585,
+     "count_mae": 4.1781,
+     "count_bias": 2.9726,
      "f1_interval": [
-      0.7246,
-      0.7867
+      0.7245,
+      0.7885
      ],
      "count_mae_interval": [
-      3.178,
-      4.5215
+      3.48,
+      4.8452
      ]
     },
     "wbc": {
@@ -183,17 +183,17 @@
   "improved_minus_rescaled": {
    "rbc": {
     "f1": {
-     "difference": 0.2016,
+     "difference": 0.2028,
      "interval": [
-      0.1571,
-      0.2497
+      0.1566,
+      0.2541
      ]
     },
     "count_mae": {
-     "difference": 0.1644,
+     "difference": 0.5069,
      "interval": [
-      -0.6031,
-      0.9581
+      -0.3818,
+      1.4103
      ]
     }
    },
