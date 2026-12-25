@@ -1,0 +1,221 @@
+{
+ "images": 364,
+ "raw_boxes": {
+  "RBC": 4155,
+  "WBC": 372,
+  "Platelets": 361
+ },
+ "dropped_boxes": {
+  "empty": {
+   "RBC": 2,
+   "WBC": 0,
+   "Platelets": 0
+  },
+  "labelled_twice": {
+   "RBC": 7,
+   "WBC": 0,
+   "Platelets": 0
+  }
+ },
+ "cells_visible_but_no_rbc_label": [
+  "BloodImage_00134",
+  "BloodImage_00147",
+  "BloodImage_00150",
+  "BloodImage_00152",
+  "BloodImage_00224",
+  "BloodImage_00258",
+  "BloodImage_00267",
+  "BloodImage_00268",
+  "BloodImage_00303",
+  "BloodImage_00322",
+  "BloodImage_00327",
+  "BloodImage_00330",
+  "BloodImage_00350"
+ ],
+ "no_wbc_label": [
+  "BloodImage_00133",
+  "BloodImage_00135",
+  "BloodImage_00171",
+  "BloodImage_00178",
+  "BloodImage_00228",
+  "BloodImage_00327"
+ ],
+ "well_labelled_threshold": 0.8,
+ "coverage": {
+  "train": {
+   "images": 218,
+   "well_labelled": 34,
+   "min": 0.005,
+   "lower_quartile": 0.546,
+   "median": 0.649,
+   "upper_quartile": 0.765,
+   "max": 1.0
+  },
+  "val": {
+   "images": 73,
+   "well_labelled": 7,
+   "min": 0.165,
+   "lower_quartile": 0.608,
+   "median": 0.662,
+   "upper_quartile": 0.73,
+   "max": 0.881
+  },
+  "test": {
+   "images": 73,
+   "well_labelled": 11,
+   "min": 0.342,
+   "lower_quartile": 0.589,
+   "median": 0.677,
+   "upper_quartile": 0.76,
+   "max": 1.0
+  }
+ },
+ "same_field": {
+  "groups": [
+   [
+    "BloodImage_00019",
+    "BloodImage_00020"
+   ],
+   [
+    "BloodImage_00037",
+    "BloodImage_00038"
+   ],
+   [
+    "BloodImage_00040",
+    "BloodImage_00041"
+   ],
+   [
+    "BloodImage_00044",
+    "BloodImage_00045"
+   ],
+   [
+    "BloodImage_00107",
+    "BloodImage_00108"
+   ],
+   [
+    "BloodImage_00160",
+    "BloodImage_00161"
+   ],
+   [
+    "BloodImage_00165",
+    "BloodImage_00166",
+    "BloodImage_00193"
+   ],
+   [
+    "BloodImage_00204",
+    "BloodImage_00205",
+    "BloodImage_00276",
+    "BloodImage_00277"
+   ],
+   [
+    "BloodImage_00206",
+    "BloodImage_00278"
+   ],
+   [
+    "BloodImage_00207",
+    "BloodImage_00279"
+   ],
+   [
+    "BloodImage_00223",
+    "BloodImage_00224",
+    "BloodImage_00225",
+    "BloodImage_00262",
+    "BloodImage_00263",
+    "BloodImage_00264"
+   ],
+   [
+    "BloodImage_00226",
+    "BloodImage_00261"
+   ],
+   [
+    "BloodImage_00227",
+    "BloodImage_00260"
+   ],
+   [
+    "BloodImage_00228",
+    "BloodImage_00259"
+   ],
+   [
+    "BloodImage_00229",
+    "BloodImage_00258"
+   ],
+   [
+    "BloodImage_00230",
+    "BloodImage_00257"
+   ],
+   [
+    "BloodImage_00231",
+    "BloodImage_00232",
+    "BloodImage_00255",
+    "BloodImage_00256"
+   ],
+   [
+    "BloodImage_00233",
+    "BloodImage_00254"
+   ],
+   [
+    "BloodImage_00236",
+    "BloodImage_00253"
+   ],
+   [
+    "BloodImage_00237",
+    "BloodImage_00252"
+   ],
+   [
+    "BloodImage_00239",
+    "BloodImage_00240"
+   ],
+   [
+    "BloodImage_00242",
+    "BloodImage_00248",
+    "BloodImage_00249"
+   ],
+   [
+    "BloodImage_00243",
+    "BloodImage_00250"
+   ],
+   [
+    "BloodImage_00244",
+    "BloodImage_00247"
+   ],
+   [
+    "BloodImage_00364",
+    "BloodImage_00409"
+   ],
+   [
+    "BloodImage_00365",
+    "BloodImage_00408"
+   ],
+   [
+    "BloodImage_00377",
+    "BloodImage_00400"
+   ],
+   [
+    "BloodImage_00381",
+    "BloodImage_00397"
+   ],
+   [
+    "BloodImage_00382",
+    "BloodImage_00395"
+   ],
+   [
+    "BloodImage_00384",
+    "BloodImage_00393"
+   ],
+   [
+    "BloodImage_00386",
+    "BloodImage_00391"
+   ]
+  ],
+  "images": 72,
+  "pairs": 59
+ },
+ "official_lists": {
+  "images": {
+   "test": 72,
+   "trainval": 292
+  },
+  "same_field_pairs_across_test_boundary": 20,
+  "test_images_with_a_partner_in_trainval": 13
+ }
+}
