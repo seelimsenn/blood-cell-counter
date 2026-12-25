@@ -6,7 +6,7 @@ Errors leave as {"error": code}. The page owns the wording, because it speaks tw
 import io
 import json
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from typing import Annotated
 
@@ -215,9 +215,11 @@ def _as_json(detection: Detection) -> dict:
     }
 
 
-def _run(count_cells, image: np.ndarray, cell_radius: float) -> dict:
+def _run(
+    count_cells: Callable[[np.ndarray, float], CountResult], image: np.ndarray, cell_radius: float
+) -> dict:
     start = time.perf_counter()
-    result: CountResult = count_cells(image, cell_radius)
+    result = count_cells(image, cell_radius)
     milliseconds = (time.perf_counter() - start) * 1000
     return {
         "ms": round(milliseconds, 1),

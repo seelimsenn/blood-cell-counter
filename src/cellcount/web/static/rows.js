@@ -4,6 +4,11 @@ import { percent, say } from "./text.js";
 
 const RED_FILL = 0.94; // share of a slot that a typical red cell takes up
 const MAX_CUTOUT = 256; // pixels; more would never be seen at this size
+/** Colour and width (as a share of the cell) of the lines along the cut, as in the photo. */
+const EDGES = {
+  rbc: [["#1b1424", 0.045]],
+  wbc: [["#1c2fbe", 0.09], ["#fff", 0.03]],
+};
 
 function element(tag, className, ...children) {
   const made = document.createElement(tag);
@@ -25,17 +30,13 @@ function cutOut(cell, image) {
   pen.scale(scale, scale);
   pen.translate(-x1, -y1);
   const shape = new Path2D(cell.path);
-  pen.save();
   pen.clip(shape);
   pen.drawImage(image, 0, 0);
-  pen.restore();
-  if (cell.kind === "wbc") {
-    pen.clip(shape);
-    for (const [colour, share] of [["#1c2fbe", 0.09], ["#fff", 0.03]]) {
-      pen.strokeStyle = colour;
-      pen.lineWidth = share * width;
-      pen.stroke(shape);
-    }
+  // Half of each line falls outside the shape and is clipped away.
+  for (const [colour, share] of EDGES[cell.kind]) {
+    pen.strokeStyle = colour;
+    pen.lineWidth = share * width;
+    pen.stroke(shape);
   }
   return canvas;
 }

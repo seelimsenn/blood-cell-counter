@@ -120,6 +120,8 @@ a:hover { text-decoration-thickness: 2px; }
 .size-circle { opacity: 0; transition: opacity 250ms; }
 .size-circle .casing { stroke-width: 6; }
 .size-circle .line { stroke-width: 3; stroke-dasharray: 7 5; }
+/* An estimate is shown until somebody corrects it, but not in the middle of a count. */
+[data-size="estimated"] .overlay:not(:has(.candidate)) .size-circle,
 main:has(#size:hover, #radius:focus-visible, #radius:active) .size-circle { opacity: 1; }
 
 .divider {

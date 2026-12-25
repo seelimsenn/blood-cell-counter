@@ -166,6 +166,7 @@ function receive(answer) {
   state.problem = null;
   state.cells = arrange(answer.methods);
   document.documentElement.style.setProperty("--ground", answer.ground);
+  page.dataset.size = answer.cell_radius_source;
   photo.draw(state.cells);
   rows.fill(state.cells, answer.labels, photo.image, answer.cell_radius);
   prepareSize();
