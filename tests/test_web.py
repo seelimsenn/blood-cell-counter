@@ -1,7 +1,10 @@
 import io
 import json
 import re
+import threading
+import time
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -44,7 +47,8 @@ def client(tmp_path, monkeypatch):
     (tmp_path / "secret.jpg").write_bytes(b"not for the browser")
     monkeypatch.setattr(web, "SAMPLES", samples)
     monkeypatch.setattr(web, "RESULTS", tmp_path / "results")
-    return TestClient(web.app, raise_server_exceptions=False)
+    # The test client's own host name, "testserver", is not one the app answers to.
+    return TestClient(web.app, base_url="http://127.0.0.1", raise_server_exceptions=False)
 
 
 def analyze(client, content: bytes | None = None, **fields):
@@ -190,3 +194,49 @@ def test_results_are_passed_on_once_they_exist(client):
     web.RESULTS.mkdir()
     (web.RESULTS / "test.json").write_text(json.dumps({"part": "test"}))
     assert client.get("/api/results").json() == {"part": "test"}
+
+
+@pytest.mark.parametrize(
+    "origin", ["http://evil.example", "null", "http://localhost.evil.example", "http://127.0.0.1:9"]
+)
+def test_a_request_from_another_site_is_refused(client, origin):
+    response = client.post(
+        "/api/analyze", files=[("sample", (None, "smear"))], headers={"origin": origin}
+    )
+    assert (response.status_code, response.json()) == (403, {"error": "foreign_origin"})
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1:8471", "localhost:8471"])
+def test_the_page_may_call_its_own_server(client, host):
+    headers = {"host": host, "origin": f"http://{host}"}
+    response = client.post("/api/analyze", files=[("sample", (None, "smear"))], headers=headers)
+    assert response.status_code == 200
+
+
+def test_another_host_name_pointing_here_is_refused(client):
+    """A site can make its own name resolve to 127.0.0.1 (DNS rebinding)."""
+    response = client.get("/api/samples", headers={"host": "evil.example"})
+    assert response.status_code == 400
+
+
+def test_only_a_few_photos_are_counted_at_the_same_time(client, monkeypatch):
+    running, most, lock = 0, 0, threading.Lock()
+    count = web._run
+
+    def slow_run(*args):
+        nonlocal running, most
+        with lock:
+            running += 1
+            most = max(most, running)
+        time.sleep(0.05)
+        try:
+            return count(*args)
+        finally:
+            with lock:
+                running -= 1
+
+    monkeypatch.setattr(web, "_run", slow_run)
+    with ThreadPoolExecutor(6) as pool:
+        answers = list(pool.map(lambda _: analyze(client, sample="smear"), range(6)))
+    assert [answer.status_code for answer in answers] == [200] * 6
+    assert most <= web.COUNTED_AT_ONCE

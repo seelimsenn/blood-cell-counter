@@ -5,6 +5,7 @@ Errors leave as {"error": code}. The page owns the wording, because it speaks tw
 
 import io
 import json
+import threading
 import time
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
@@ -13,6 +14,7 @@ from typing import Annotated
 import cv2
 import numpy as np
 from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
@@ -32,6 +34,9 @@ MAX_BODY_BYTES = MAX_FILE_BYTES + 16 * 1024
 """The form around the file needs a little room of its own."""
 MAX_PIXELS = 40_000_000
 MIN_CELL_RADIUS = 2
+COUNTED_AT_ONCE = 2
+"""One count of a large photo can take more than a gigabyte of memory."""
+COUNTING = threading.BoundedSemaphore(COUNTED_AT_ONCE)
 FORMATS = ("JPEG", "PNG", "WEBP")
 
 MIN_GROUND_LUMINANCE = 0.45
@@ -67,10 +72,23 @@ async def explain_refusal(request: Request, refused: Refused) -> JSONResponse:
 
 
 @app.middleware("http")
+async def refuse_other_sites(request: Request, call_next):
+    """A page from elsewhere could post photos to us. Browsers say where a request comes from."""
+    origin = request.headers.get("origin")
+    if origin is not None and origin != f"{request.url.scheme}://{request.headers.get('host')}":
+        return JSONResponse({"error": "foreign_origin"}, 403)
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def add_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers.update(HEADERS)
     return response
+
+
+# Another site can make its own host name resolve to 127.0.0.1 (DNS rebinding).
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 
 # --- Samples and results -------------------------------------------------------------------
@@ -232,6 +250,11 @@ def _run(
 @app.post("/api/analyze")
 def analyze(form: Annotated[FormData, Depends(read_form)]) -> dict:
     """Count one photo with both methods. A plain `def`, so FastAPI runs it in a thread."""
+    with COUNTING:
+        return _count_both(form)
+
+
+def _count_both(form: FormData) -> dict:
     name, file = form.get("sample"), form.get("file")
     if isinstance(name, str):
         image = _decode(_sample_path(name).read_bytes())
