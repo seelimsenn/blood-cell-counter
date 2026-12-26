@@ -24,10 +24,25 @@ uv run cellcount serve
 Then open http://127.0.0.1:8471. Six sample photos and the trained model are in the repository,
 so the app works without downloading anything. The interface is in English and Turkish.
 
-The page shows one thing: the old method takes every cell for a circle, the new one finds its
-edge. Scroll and the round view opens into the photo; the switch morphs the outlines of one
+The page starts with one thing: the old method takes every cell for a circle, the new one finds
+its edge. Scroll and the round view opens into the photo; the switch morphs the outlines of one
 method into those of the other. Both sets of outlines are the methods' real output, the frames
 in between are only the transition.
+
+Scrolling further tells the rest, one scene at a time:
+
+1. what is on the photo (red cells, white cells);
+2. three close-ups where a circle goes wrong;
+3. the new method step by step on one photo: stain maps, edge votes, all candidates, the outline
+   traced along 48 rays, and what the classifier keeps;
+4. which groups of measurements the classifier leans on;
+5. both methods on the six sample photos;
+6. recall and precision in plain numbers;
+7. real mistakes, and the red cell count error of every test photo;
+8. your own photo; 9. the data and its gaps.
+
+Every picture and number there comes from the code: `uv run cellcount explain` writes them to
+`src/cellcount/web/static/story/` (about 140 KB, committed) after `download` and `train`.
 
 To reproduce the numbers, fetch the dataset (about 8 MB) and run the steps:
 
@@ -57,6 +72,10 @@ uv run cellcount sweep
 
 ```bash
 uv run cellcount evaluate --part test
+```
+
+```bash
+uv run cellcount explain
 ```
 
 ```bash
@@ -121,6 +140,8 @@ constants are unchanged. Three variants:
 
 **Improved** (`stain.py`, `candidates.py`, `features.py`, `train.py`, `improved.py`):
 
+![The page walking through the method: stain map, edge votes, 178 candidates, one outline traced along 48 rays, 17 cells kept](docs/how.gif)
+
 1. Turn colour into amount of stain relative to the background, so lighting matters less.
 2. Every edge pixel votes for a cell centre. Around each centre, dynamic programming finds the
    best closed outline. Purple regions give the white cell candidates.
@@ -129,6 +150,11 @@ constants are unchanged. Three variants:
 5. Keep the best candidates that do not overlap and score at least 0.8.
 
 Unlabelled candidates are not automatically taught as background: many real cells have no label.
+
+Which measurements matter was checked by shuffling one group of them at a time between the
+validation candidates and watching the balanced accuracy fall (`results/importance.json`).
+Groups overlap in what they measure, so read it as a hint, not a ranking. It changes nothing in
+the method.
 
 ### How much the two chosen settings matter
 
