@@ -1,0 +1,16 @@
+{
+  "part": "val",
+  "candidates": 5472,
+  "measure": "balanced accuracy",
+  "with_everything": 0.9232,
+  "drop_when_shuffled": {
+    "purple": 0.3788,
+    "size": 0.1351,
+    "votes": 0.0539,
+    "edge": 0.0229,
+    "centre": 0.0079,
+    "rim": 0.0042,
+    "shape": 0.0006,
+    "around": -0.0008
+  }
+}
