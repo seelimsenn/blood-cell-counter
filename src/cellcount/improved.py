@@ -14,7 +14,7 @@ import numpy as np
 from cellcount.candidates import WORKING_RADIUS, Candidates, find_candidates
 from cellcount.features import describe
 from cellcount.scale import BCCD_CELL_RADIUS
-from cellcount.stain import measure_stain
+from cellcount.stain import Stain, measure_stain
 from cellcount.types import CountResult, Detection
 
 MODEL_FILE = Path(__file__).parent / "model" / "classifier.joblib"
@@ -41,16 +41,21 @@ class Examined:
         return np.stack(list(self.features.values()), axis=1).astype(np.float32)
 
 
-def examine(image_bgr: np.ndarray, cell_radius: float) -> Examined:
-    """The part that training and counting share."""
+def working_stain(image_bgr: np.ndarray, cell_radius: float) -> Stain:
+    """The stain of the photo at the size where a red cell has WORKING_RADIUS."""
     height, width = image_bgr.shape[:2]
     scale = min(WORKING_RADIUS / cell_radius, LARGEST_SIDE / max(height, width))
     size = max(1, round(width * scale)), max(1, round(height * scale))
     method = cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC
-    stain = measure_stain(cv2.resize(image_bgr, size, interpolation=method))
+    return measure_stain(cv2.resize(image_bgr, size, interpolation=method))
 
+
+def examine(image_bgr: np.ndarray, cell_radius: float) -> Examined:
+    """The part that training and counting share."""
+    height, width = image_bgr.shape[:2]
+    stain = working_stain(image_bgr, cell_radius)
     candidates: Candidates = find_candidates(stain)
-    enlarge = width / size[0], height / size[1]
+    enlarge = width / stain.dye.shape[1], height / stain.dye.shape[0]
     outlines = np.clip((candidates.outlines() + 0.5) * enlarge, 0, (width, height))
     return Examined(
         outlines=outlines,
@@ -71,12 +76,7 @@ def count_cells(image_bgr: np.ndarray, cell_radius: float = BCCD_CELL_RADIUS) ->
     if len(examined.boxes) == 0:
         return CountResult(detections=())
 
-    model = load_model()
-    is_cell = [kind in ("rbc", "wbc") for kind in model.classes_]
-    probabilities = model.predict_proba(examined.table)[:, is_cell]
-    kinds = model.classes_[is_cell][probabilities.argmax(axis=1)]
-    scores = probabilities.max(axis=1)
-
+    kinds, scores = judge(examined)
     # Candidates that lose against a better one in the same place are the same cell seen
     # twice. What is left below the limit are places the classifier did not believe in.
     found = [
@@ -92,6 +92,14 @@ def count_cells(image_bgr: np.ndarray, cell_radius: float = BCCD_CELL_RADIUS) ->
         detections=tuple(d for d in found if d.score >= MIN_SCORE),
         rejected=tuple(d for d in found if d.score < MIN_SCORE),
     )
+
+
+def judge(examined: Examined) -> tuple[np.ndarray, np.ndarray]:
+    """Which kind of cell each candidate would be, and how much the classifier believes it."""
+    model = load_model()
+    is_cell = [kind in ("rbc", "wbc") for kind in model.classes_]
+    probabilities = model.predict_proba(examined.table)[:, is_cell]
+    return model.classes_[is_cell][probabilities.argmax(axis=1)], probabilities.max(axis=1)
 
 
 def best_without_overlap(boxes: np.ndarray, scores: np.ndarray) -> list[int]:

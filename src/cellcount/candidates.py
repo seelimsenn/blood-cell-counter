@@ -94,12 +94,13 @@ def local_peaks(surface: np.ndarray, distance: int, lowest: float):
     return x, y
 
 
-def vote_for_centres(dye: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def vote_surface(dye: np.ndarray) -> np.ndarray:
     """A circular Hough transform that uses the direction of the edges.
 
     Stain falls from inside to outside, so the gradient on the rim of a cell points at its
     centre. Votes from one cell pile up there even when neighbours hide part of the rim. The
-    margin lets cells that are cut by the image border have their centre outside.
+    margin of WORKING_RADIUS on every side lets cells that are cut by the image border have
+    their centre outside.
     """
     margin = WORKING_RADIUS
     *position, strength = edge_points(dye, faintest=0.045)
@@ -108,7 +109,13 @@ def vote_for_centres(dye: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarra
         cast_votes(edges, radius, dye.shape, margin)
         for radius in np.arange(0.6 * WORKING_RADIUS, 1.35 * WORKING_RADIUS)
     )
-    votes = cv2.GaussianBlur(votes, (0, 0), 2)
+    return cv2.GaussianBlur(votes, (0, 0), 2)
+
+
+def vote_for_centres(dye: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Where the votes pile up: x, y and height of every peak."""
+    margin = WORKING_RADIUS
+    votes = vote_surface(dye)
     x, y = local_peaks(votes, distance=5, lowest=0.12)
     return (x - margin).astype(np.float32), (y - margin).astype(np.float32), votes[y, x]
 
