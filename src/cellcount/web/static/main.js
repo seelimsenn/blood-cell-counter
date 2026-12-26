@@ -5,6 +5,7 @@ import { Morph } from "./morph.js";
 import { drawResults } from "./results.js";
 import { counted, tracksOf } from "./shapes.js";
 import { Stage } from "./stage.js";
+import { buildStory } from "./story.js";
 import { chooseLanguage, language, say } from "./text.js";
 
 const SIZE_PAUSE = 300; // ms the size slider has to rest before the photo is counted again
@@ -31,6 +32,7 @@ const state = {
   notice: null, // error code of a file that was turned away; the photo on show is still fine
 };
 let morph = null;
+let story = null; // the longer part of the page, once it is built
 let request = null; // the running request, so that a newer one can replace it
 let sizeTimer;
 let demo = "waiting"; // then a timer while it runs, then "over"
@@ -88,6 +90,7 @@ function write() {
   $("problem-text").textContent = trouble ? say(trouble) : "";
   $("retry").hidden = !["offline", "unexpected"].includes(state.problem);
   drawResults($("results"), state.results);
+  story?.write();
 }
 
 function announce() {
@@ -246,9 +249,26 @@ async function openFile(file) {
 
 $("upload").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", (event) => {
+  showPane();
   openFile(event.target.files[0]);
   event.target.value = ""; // so that choosing the same file again counts as a change
 });
+
+function openSample(place) {
+  const { id } = state.samples[place] ?? {};
+  if (!id) return;
+  interruptDemo();
+  showPane();
+  open({ id, url: sampleUrl(id), place });
+}
+
+/** Bring the large photo back into view, from wherever on the page it was asked for. */
+function showPane() {
+  const { bottom } = $("scroller").getBoundingClientRect();
+  if (bottom > innerHeight * 0.5) return;
+  if (flat.matches) $("pane").scrollIntoView();
+  else openView();
+}
 
 // A photo dropped beside the target must not make the browser leave the page.
 addEventListener("dragover", (event) => event.preventDefault());
@@ -323,14 +343,20 @@ async function start() {
       const button = document.createElement("button");
       button.type = "button";
       button.append(Object.assign(new Image(), { src: sampleUrl(id), alt: "" }));
-      button.addEventListener("click", () => {
-        interruptDemo();
-        open({ id, url: sampleUrl(id), place });
-      });
+      button.addEventListener("click", () => openSample(place));
       return button;
     }),
   );
   showResults();
+  buildStory({
+    openView: () => (flat.matches ? $("pane").scrollIntoView() : openView()),
+    openSample,
+    pick: () => $("file").click(),
+    drop: (file) => {
+      showPane();
+      openFile(file);
+    },
+  }).then((built) => (story = built), console.error);
   const [first] = state.samples;
   if (first) await open({ id: first.id, url: sampleUrl(first.id), place: 0 });
   scrolled();

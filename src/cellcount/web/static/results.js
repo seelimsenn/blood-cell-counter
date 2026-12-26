@@ -100,6 +100,52 @@ function headline(methods) {
   return made;
 }
 
+/** A hundred dots per method: of what it found, the share that a label confirms. */
+function precision(methods) {
+  const figures = METHODS.map((method, i) => {
+    const share = Math.round(100 * methods[method].rbc.precision);
+    const grid = document.createElementNS(SVG, "svg");
+    grid.setAttribute("viewBox", "0 0 100 100");
+    grid.setAttribute("aria-hidden", "true");
+    for (let k = 0; k < 100; k += 1) {
+      const dot = document.createElementNS(SVG, "circle");
+      dot.setAttribute("cx", 5 + 10 * (k % 10));
+      dot.setAttribute("cy", 5 + 10 * Math.floor(k / 10));
+      dot.setAttribute("r", 3.4);
+      if (k < share) {
+        dot.setAttribute("class", "matched");
+        dot.style.transitionDelay = `${k * 9}ms`;
+      }
+      grid.append(dot);
+    }
+    const caption = element("figcaption", element("b", String(share)));
+    caption.append(element("span", say(i ? "newShort" : "oldShort")));
+    const figure = element("figure", grid);
+    figure.append(caption);
+    return figure;
+  });
+  const grids = element("div", "", "hundreds");
+  grids.append(...figures);
+  const watcher = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      watcher.disconnect();
+      grids.classList.add("on");
+    },
+    { threshold: 0.6 },
+  );
+  watcher.observe(grids);
+  const white = METHODS.map((method) => Math.round(100 * methods[method].wbc.precision));
+  const made = element("div", element("h3", say("precisionTitle")), "precision");
+  made.append(
+    grids,
+    element("p", say("precisionKey")),
+    element("p", say("precisionWhite", ...white)),
+    element("p", say("precisionNote")),
+  );
+  return made;
+}
+
 /** Count each new method's number up from the old one, the first time it comes into view. */
 function countUp(table) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -170,10 +216,14 @@ export function drawResults(section, report) {
   details.append(tables, notes);
 
   const found = headline(all.methods);
+  const [old, fresh] = METHODS.map((method) => all.methods[method]);
+  const counts = ["rbc", "wbc"].map((kind) => [old[kind].labelled, old[kind].tp, fresh[kind].tp]);
   section.replaceChildren(
     element("h2", say("resultsTitle")),
     element("p", say("resultsSub", all.images), "sub"),
     found,
+    element("p", `${say("foundCounts", ...counts[0])} ${say("foundWhite", ...counts[1])}`, "counts"),
+    precision(all.methods),
     honest,
     details,
   );

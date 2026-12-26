@@ -320,3 +320,279 @@ footer strong { font-weight: 550; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }
+
+/* --- The story: scenes that stay on screen while their steps go by ---------------------------- */
+
+.chapter { height: calc(100svh + var(--steps, 0) * 80svh); }
+.chapter.stills { height: auto; padding: 3rem 0; }
+:is(.chapter, .block):empty { display: none; }
+
+.pin, .still {
+  display: grid;
+  grid-template: "tells board aside" auto / minmax(13rem, 1fr) minmax(0, min(62rem, (100svh - 9rem) * 4 / 3)) minmax(13rem, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 2rem;
+  padding: 3.5rem var(--margin);
+}
+.pin { position: sticky; top: 0; height: 100svh; }
+.stills > h2 { padding: 0 var(--margin); text-align: center; }
+
+.tells { grid-area: tells; }
+.chapter h2 { font-size: 0.875rem; font-weight: 500; color: var(--ink-soft); }
+.sentences { display: grid; margin-top: 0.75rem; }
+.sentence { grid-area: 1 / 1; max-width: 22rem; }
+.sentence > p:first-child {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 280;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.sentence {
+  opacity: 0;
+  translate: 0 0.6rem;
+  transition: opacity var(--time) var(--ease), translate var(--time) var(--ease);
+}
+.why { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-soft); }
+.sentence.now, .stills .sentence { opacity: 1; translate: 0 0; }
+.tells details { width: auto; max-width: 22rem; margin: 1.25rem 0 0; }
+.tells summary { margin: 0; color: var(--ink-soft); }
+.tells details p { max-height: 30svh; overflow: auto; margin-top: 0.75rem; font-size: 0.875rem; color: var(--ink-soft); }
+
+.board { grid-area: board; position: relative; width: 100%; aspect-ratio: 4 / 3; }
+.board > svg, .cases, .cases > svg { display: block; width: 100%; height: 100%; }
+.board > svg, .cases { overflow: hidden; border-radius: 6px; }
+.cases { position: relative; }
+.cases > svg { position: absolute; inset: 0; opacity: 0; transition: opacity var(--time) var(--ease); }
+.cases > svg.on { opacity: 1; }
+
+.figures, .legend, .bars { grid-area: aside; }
+.figures { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 2rem; text-align: right; }
+.figures b { display: block; font-size: clamp(3rem, 8.5svh, 6rem); font-weight: 180; line-height: 1; letter-spacing: -0.02em; }
+.figures span { display: block; max-width: 14ch; margin-left: auto; font-size: 0.875rem; color: var(--ink-soft); }
+.figures .stain b { color: var(--stain); }
+
+.legend, .bars { margin: 0; padding: 0; list-style: none; font-size: 0.875rem; color: var(--ink-soft); }
+.legend { justify-self: end; }
+.legend li { display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem; margin-top: 0.75rem; }
+.legend li::after { content: ""; flex: none; width: 1.75rem; border-top: 2px solid var(--ink); }
+.legend .dashed::after { border-top-style: dashed; }
+.legend .boxed::after { height: 1rem; border: 2px dotted var(--ink); border-radius: 3px; }
+
+.bars { text-align: right; }
+.bars li { margin-top: 0.9rem; transition: color var(--time) var(--ease); }
+.bars i { display: block; height: 3px; margin: 0.3rem 0 0 auto; background: var(--hairline); transform-origin: right; transition: scale 1100ms var(--ease), background var(--time) var(--ease); }
+.bars:not(.grown) i { scale: 0 1; }
+.bars .on { color: var(--ink); }
+.bars .on i { background: var(--ink); }
+
+.ticks { position: absolute; inset: auto 0 0.5rem; display: flex; justify-content: center; align-items: center; }
+.ticks p { margin: 0 0.75rem 0 0; font-size: 0.75rem; color: var(--ink-soft); white-space: nowrap; }
+.ticks button { display: grid; place-items: center; width: 2.75rem; height: 2rem; }
+.ticks span { width: 1.75rem; height: 2px; background: var(--hairline); transition: background var(--time) var(--ease); }
+.ticks button:hover span { background: var(--ink-soft); }
+.ticks [aria-current] span { background: var(--ink); }
+
+/* What is on the photo: everything but the cells in question steps back. */
+.focus { opacity: 0; transition: opacity var(--time) var(--ease); }
+.focus.on { opacity: 1; }
+.dim { fill: var(--ground); opacity: 0.66; }
+
+/* Where circles fail: the old dashed circle first, then the true edge draws itself. */
+.old, .new { fill: none; stroke: var(--line); }
+.old { stroke-dasharray: 0.028 0.017; opacity: 0; transition: opacity var(--time) var(--ease) 900ms; }
+.new { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.new.wbc { stroke: var(--stain-on-glass); }
+.on > .old { opacity: 0.9; }
+.on > .new { stroke-dashoffset: 0; transition: stroke-dashoffset 1200ms var(--ease) 1800ms; }
+
+/* How it works: one picture, one layer per step. */
+.how .layer { opacity: 0; transition: opacity 900ms var(--ease); }
+.how .purple { mix-blend-mode: multiply; }
+.how[data-step="1"] :is(.dye, .purple), .how[data-step="4"] .dye { opacity: 1; }
+.how[data-step="1"] .purple { transition-delay: 800ms; }
+.how[data-step="2"] .dye { opacity: 1; }
+.how[data-step="2"] .dashes { opacity: 0.85; }
+.how[data-step="2"] .votes { opacity: 0.85; transition: opacity 1200ms var(--ease) 1500ms; }
+.how[data-step="3"] .votes { opacity: 0.4; }
+.how[data-step="3"] .dye { opacity: 0.9; }
+.how:is([data-step="3"], [data-step="5"]) .candidates { opacity: 1; }
+.how[data-step="4"] .rays { opacity: 1; }
+.how[data-step="5"] .final { opacity: 1; transition-delay: 1400ms; }
+.dashes { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.candidates path, .rays line, .rays .dot { fill: none; vector-effect: non-scaling-stroke; opacity: 0; }
+.candidates path { stroke: var(--ink); stroke-width: 1px; transition: opacity 500ms var(--ease); }
+.how[data-step="3"] .candidates path { opacity: 0.6; }
+.how[data-step="5"] .candidates path { stroke: var(--line); animation: sorted-out 1800ms var(--ease) 300ms both; }
+.how[data-step="5"] .candidates .kept { animation: none; opacity: 0.75; }
+@keyframes sorted-out { 0%, 35% { opacity: 0.75; } 100% { opacity: 0; } }
+.rays line { stroke: var(--ink); stroke-width: 1px; transition: opacity 250ms var(--ease); }
+.rays .dot { stroke: var(--ink); stroke-width: 7px; stroke-linecap: round; transition: opacity 250ms var(--ease); }
+.how[data-step="4"] .rays line { opacity: 0.45; }
+.how[data-step="4"] .rays .dot { opacity: 1; }
+.trace { fill: none; stroke: var(--stain); stroke-width: 1.1; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.how[data-step="4"] .trace { stroke-dashoffset: 0; transition: stroke-dashoffset 1400ms var(--ease) 2200ms; }
+
+/* What the classifier looks at. */
+.region { opacity: 0; transition: opacity var(--time) var(--ease); }
+.region.on { opacity: 1; }
+.band { fill: var(--line); opacity: 0.5; }
+.tint { mix-blend-mode: multiply; }
+.measure { fill: none; stroke: var(--line); stroke-width: 2.5px; stroke-dasharray: 7 5; vector-effect: non-scaling-stroke; }
+
+/* --- The parts that scroll normally ----------------------------------------------------------- */
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 4rem var(--margin);
+  text-align: center;
+}
+.block h2 { max-width: 20ch; font-size: clamp(1.75rem, 4vw, 3rem); font-weight: 250; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.block h3 { margin: 0; font-size: 0.875rem; font-weight: 350; color: var(--ink-soft); }
+.strong { max-width: 30ch; margin-top: 2.5rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 280; line-height: 1.3; text-wrap: balance; }
+.block > .sub { max-width: 52ch; text-wrap: balance; }
+
+.examples .switch { grid-area: auto; align-self: center; justify-self: center; margin-top: 1.5rem; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; width: min(100%, 62rem); margin-top: 1.5rem; }
+.tile { display: block; text-align: left; }
+.view { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 6px; }
+.view img, .view svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile .count { display: block; margin-top: 0.5rem; font-size: 0.875rem; }
+.tile .labelled { display: block; font-size: 0.75rem; color: var(--ink-soft); }
+.tile .casing { stroke-width: 3px; }
+.tile .line { stroke-width: 1.25px; }
+.tile .wbc .casing { stroke-width: 4.5px; }
+.tile .wbc .line { stroke-width: 2.25px; }
+
+.crops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; width: min(100%, 66rem); margin-top: 2rem; }
+.crops figure { margin: 0; }
+.crops svg { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; }
+.crops figcaption { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ink-soft); text-align: left; text-wrap: balance; }
+.extra .line { stroke-dasharray: 7 5; }
+.missed rect { fill: none; vector-effect: non-scaling-stroke; }
+.missed .line { stroke-dasharray: 2 5; stroke-width: 2.5px; stroke-linecap: round; }
+.mistakes .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.75rem; margin-top: 1.25rem; }
+.mistakes .legend li { margin: 0; }
+
+.plot { width: min(100%, 46rem); margin-top: 1.5rem; }
+.dot-row { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: end; margin-top: 1rem; }
+.dot-row h3 { text-align: left; }
+.dot-row svg { display: block; width: 100%; }
+.dot-row p { grid-column: 2; margin-top: 0.35rem; font-size: 0.8125rem; color: var(--ink-soft); }
+.dot-row circle { fill: var(--ink); transition: translate 1500ms var(--ease); }
+.zero { stroke: var(--ink-soft); stroke-width: 0.2; }
+.ends { display: flex; justify-content: space-between; margin-top: 0.5rem; padding-left: 4rem; font-size: 0.75rem; color: var(--ink-soft); }
+
+.try .lens {
+  display: grid;
+  place-items: center;
+  width: min(75vw, 45svh, 24rem);
+  aspect-ratio: 1;
+  margin: 2rem 0 1.5rem;
+  border: 1px dashed var(--ink-soft);
+  border-radius: 50%;
+  transition: border-color var(--time) var(--ease), scale var(--time) var(--ease);
+}
+.try .lens span { display: inline-grid; place-items: center; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--hairline); border-radius: 99px; font-size: 0.875rem; }
+.try .lens:hover, .try .lens.dropping { border-color: var(--ink); scale: 1.03; }
+
+.data { min-height: 80svh; }
+.data .total { margin-top: 1.5rem; color: var(--ink-soft); font-size: 0.875rem; }
+.total b { display: block; color: var(--ink); font-size: clamp(3.75rem, 12vw, 9rem); font-weight: 160; line-height: 1.1; letter-spacing: -0.03em; }
+.split { display: flex; gap: 4px; width: min(100%, 36rem); margin: 1.5rem 0 1rem; text-align: left; }
+.split span { flex-basis: 0; padding-top: 0.4rem; border-top: 6px solid var(--ink); font-size: 0.875rem; transform-origin: left; transition: scale 900ms var(--ease); }
+.split span:nth-child(2) { border-color: var(--ink-soft); transition-delay: 500ms; }
+.split span:nth-child(3) { border-color: var(--hairline); transition-delay: 900ms; }
+.split:not(.on) span { scale: 0 1; }
+.data > .sub { margin-top: 0.75rem; }
+
+/* --- Where am I ------------------------------------------------------------------------------- */
+
+.where { position: fixed; z-index: 3; inset: 0 0.25rem 0 auto; display: flex; align-items: center; pointer-events: none; transition: opacity var(--time) var(--ease), visibility var(--time); }
+.where ol { pointer-events: auto; }
+.where.away { opacity: 0; visibility: hidden; }
+.where ol { margin: 0; padding: 0; list-style: none; }
+.where button { position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; }
+.where button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); opacity: 0.55; transition: scale var(--time) var(--ease), opacity var(--time) var(--ease); }
+.where button[aria-current]::after { background: var(--ink); opacity: 1; scale: 1.7; }
+.where button span { position: absolute; right: 100%; padding: 0.2rem 0.6rem; border-radius: 99px; background: var(--ground); font-size: 0.8125rem; white-space: nowrap; opacity: 0; pointer-events: none; }
+.where button:hover span, .where button:focus-visible span { opacity: 1; }
+/* The name of the part one is in: at the bottom right, away from a scene's own steps. */
+.where p { position: fixed; right: 0.75rem; bottom: 0.75rem; margin: 0; padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--ground); font-size: 0.75rem; color: var(--ink-soft); }
+/* Room between a scene's large figures and the dots. */
+@media (min-width: 64rem) {
+  .pin > :is(.figures, .legend, .bars), .still > :is(.figures, .legend, .bars) { margin-right: 1.75rem; }
+}
+
+@media (max-width: 63.99rem) {
+  .where { display: block; inset: 0 0 auto; padding: 0.35rem var(--margin) 0; background: var(--ground); pointer-events: auto; }
+  .where p { position: static; padding: 0; text-align: center; }
+  .where ol { display: flex; gap: 3px; }
+  .where li { flex: 1; }
+  .where button { width: 100%; height: 1.25rem; }
+  .where button::after { width: 100%; height: 2px; border-radius: 0; opacity: 0.35; }
+  .where button[aria-current]::after { scale: 1 2; }
+  .where button span { display: none; }
+
+  .pin, .still { grid-template: "tells" auto "board" auto "aside" auto / minmax(0, 1fr); justify-items: center; row-gap: 1rem; padding: 3.5rem var(--margin) 3rem; text-align: center; }
+  .sentence { margin-inline: auto; font-size: clamp(1.125rem, 5vw, 1.5rem); }
+  .tells { width: 100%; }
+  .why { margin: 0.5rem auto 0; max-width: 34ch; font-size: 0.8125rem; line-height: 1.4; }
+  .ticks button { width: 2rem; }
+  .ticks span { width: 1.25rem; }
+  .tells details { margin: 0.5rem auto 0; }
+  .tells summary { margin: 0 auto; }
+  .tells details p { max-height: 18svh; }
+  .board { width: min(100%, 44svh * 4 / 3); }
+  .figures { flex-direction: row; justify-content: center; align-items: flex-start; gap: 2.5rem; min-height: 4.5rem; text-align: center; }
+  .figures b { font-size: 3rem; }
+  .figures span { margin-inline: auto; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; justify-self: center; }
+  .legend li { margin: 0; }
+  .bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; width: 100%; font-size: 0.6875rem; line-height: 1.25; }
+  .bars li { display: flex; flex-direction: column; justify-content: space-between; margin: 0; }
+  .crops { grid-template-columns: minmax(0, 1fr); width: min(100%, 30rem); }
+  .crops figcaption { text-align: center; }
+}
+@media (max-width: 40rem) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
+  .dot-row { grid-template-columns: 2.75rem minmax(0, 1fr); }
+  .ends { padding-left: 2.75rem; }
+}
+
+/* --- Of what it finds, how much is right ------------------------------------------------------ */
+
+.counts { max-width: 52ch; margin-top: 1.5rem; text-wrap: balance; }
+.precision { display: flex; flex-direction: column; align-items: center; margin-top: clamp(3rem, 12svh, 7rem); }
+.precision h3 { max-width: 28ch; font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 280; line-height: 1.3; text-wrap: balance; }
+.precision p { max-width: 52ch; margin-top: 0.5rem; font-size: 0.875rem; color: var(--ink-soft); text-wrap: balance; }
+.hundreds { display: flex; gap: clamp(1.5rem, 6vw, 4rem); margin: 2rem 0 1rem; }
+.hundreds figure { width: min(38vw, 30svh, 15rem); margin: 0; }
+.hundreds svg { display: block; width: 100%; }
+.hundreds circle { fill: transparent; stroke: var(--ink-soft); stroke-width: 0.6; transition: fill 250ms var(--ease); }
+.hundreds.on .matched { fill: var(--ink); stroke: var(--ink); }
+.hundreds figcaption { margin-top: 0.75rem; }
+.hundreds b { display: block; font-size: clamp(2.5rem, 7svh, 4.5rem); font-weight: 180; line-height: 1; }
+.hundreds span { font-size: 0.875rem; color: var(--ink-soft); }
+
+/* On a small phone the open technical detail takes its room from the picture. */
+@media (max-width: 63.99rem) and (max-height: 46rem) {
+  .pin { padding: 3.25rem var(--margin) 2.25rem; row-gap: 0.5rem; }
+  .pin .sentence > p:first-child { font-size: 1.0625rem; }
+  .pin .sentences { margin-top: 0.4rem; }
+  .pin .why { margin-top: 0.35rem; font-size: 0.75rem; }
+  .pin .board { width: min(100%, 31svh * 4 / 3); }
+  .pin .figures { flex-direction: row; align-items: baseline; min-height: 2rem; }
+  .pin .figures p { display: flex; align-items: baseline; gap: 0.4rem; }
+  .pin .figures b { font-size: 1.75rem; }
+  .pin .figures span { max-width: none; font-size: 0.75rem; }
+  .pin:has(details[open]) .board { width: min(100%, 23svh * 4 / 3); }
+  .pin:has(details[open]) details p { max-height: 14svh; }
+  .pin:has(details[open]) .figures { min-height: 0; gap: 1.5rem; }
+  .pin:has(details[open]) .figures b { font-size: 2rem; }
+}

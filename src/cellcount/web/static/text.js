@@ -1,5 +1,7 @@
 // Every sentence the page can say, in both languages.
 
+import { WORDS } from "./words.js";
+
 const TEXT = {
   tr: {
     title: "Kan hücresi sayacı",
@@ -127,6 +129,9 @@ const TEXT = {
     details: "Details",
   },
 };
+
+Object.assign(TEXT.tr, WORDS.tr);
+Object.assign(TEXT.en, WORDS.en);
 
 const STORAGE_KEY = "language";
 
