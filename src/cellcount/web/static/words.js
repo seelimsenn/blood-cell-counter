@@ -3,7 +3,7 @@
 export const WORDS = {
   tr: {
     sceneStart: "Sayım",
-    sceneCompare: "Eski ve yeni",
+    sceneCompare: "İki yöntem",
     sceneCells: "Neye bakıyoruz",
     sceneCircle: "Daire neden yetmiyor",
     sceneHow: "Nasıl buluyor",
@@ -23,7 +23,7 @@ export const WORDS = {
       "Büyük ve mor çekirdekli olan akyuvar. Mikroplara karşı savunur.",
       "Sayıları kansızlık ya da enfeksiyon hakkında ipucu verir. Küçük mor noktalar trombosit; onları saymıyoruz.",
     ],
-    cellsDetail: "Fotoğraf, mikroskop altında boyanmış bir kan yayması. Vurgulanan hücreler yeni yöntemin bu fotoğrafta bulduklarıdır.",
+    cellsDetail: "Fotoğraf, mikroskop altında boyanmış bir kan yayması. Vurgulanan hücreler OpenCV + modelin bu fotoğrafta bulduklarıdır.",
 
     circleTitle: "Daire neden yetmiyor?",
     circleLines: [
@@ -36,11 +36,11 @@ export const WORDS = {
       "Hücrenin bir kısmı dairenin dışında kalıyor. Bu daireden hücrenin boyu ya da şekli okunamaz.",
       "Bu yüzden bu fotoğrafta iki alyuvar fazla, bir akyuvar eksik yazılıyor.",
     ],
-    circleDetail: "Eski yöntem Hough dönüşümüyle daire arar; her hücreyi bir merkez ve bir yarıçaptan ibaret sayar.",
-    legendCircle: "eski yöntemin dairesi",
-    legendEdge: "yeni yöntemin kenarı",
+    circleDetail: "Yalnız OpenCV kullanan yöntem Hough dönüşümüyle daire arar; her hücreyi bir merkez ve bir yarıçaptan ibaret sayar.",
+    legendCircle: "yalnız OpenCV: daire",
+    legendEdge: "OpenCV + model: kenar",
 
-    howTitle: "Yeni yöntem nasıl buluyor?",
+    howTitle: "OpenCV + model nasıl buluyor?",
     howLines: [
       "Her şey tek bir fotoğrafla başlıyor.",
       "Önce boya ayrılıyor: yalnız boyanan yerler kalıyor. Mor boya akyuvarı ele veriyor.",
@@ -50,7 +50,7 @@ export const WORDS = {
       "Öğrenen model her adaya bakıp karar veriyor: hücre mi, değil mi?",
     ],
     howWhys: [
-      "Fotoğraf önce, bir alyuvar hep aynı boyda görünecek biçimde ölçeklenir. Bu yapılmasaydı farklı büyütmelerde aynı ayarlar tutmazdı.",
+      "İlk beş adım klasik görüntü işleme (OpenCV), son karar scikit-learn modeli. Fotoğraf önce, bir alyuvar hep aynı boyda görünsün diye ölçeklenir.",
       "Işık her fotoğrafta farklı, o yüzden her nokta boş cama göre ölçülür. Akyuvar adayları da bu mor bölgelerden çıkar.",
       "Hücreler birbirine değince kenarların yalnız bir kısmı görünür; o kısım bile ortaya oy verir. Yalnız lekelere bakılsaydı yan yana hücreler tek leke olurdu.",
       "En belirgin kenar bazen komşunun ya da soluk ortanın kenarıdır. Tek boy denenseydi yanlış seçim geri alınamazdı.",
@@ -96,7 +96,7 @@ export const WORDS = {
     featuresDetail: "Başarı burada dengeli doğruluk: boş yer, alyuvar ve akyuvar eşit ağırlıkta. Akyuvarı ayıran mor renk bu yüzden başta. Bir gruptaki ölçüler adaylar arasında karıştırılıp modelin başarısının ne kadar düştüğüne bakıldı (doğrulama fotoğrafları, dengeli doğruluk). Çubuk ne kadar uzunsa model o gruba o kadar dayanıyor. Gruplar birbirine benzer şeyler de ölçtüğü için bu, kesin bir sıralama değildir.",
 
     foundCounts: (labelled, old, fresh) =>
-      `Etiketlerde ${labelled} alyuvar vardı. Eski yöntem ${old} tanesini, yeni yöntem ${fresh} tanesini buldu.`,
+      `Etiketlerde ${labelled} alyuvar vardı. Yalnız OpenCV ${old} tanesini, OpenCV + model ${fresh} tanesini buldu.`,
     foundWhite: (labelled, old, fresh) => `${labelled} akyuvarın ${old} ve ${fresh} tanesini.`,
     precisionTitle: "Bulduğu her 100 alyuvardan kaçı etikette var?",
     precisionKey: "Dolu nokta etikette var, boş nokta yok.",
@@ -105,8 +105,8 @@ export const WORDS = {
 
     examplesTitle: "Başka fotoğraflarda",
     examplesLine: "Altı örnek, iki yöntem. Bir fotoğrafa dokunun, yukarıdaki büyük görüntüde açılsın.",
-    allOld: "Eski",
-    allNew: "Yeni",
+    allOld: "Yalnız OpenCV",
+    allNew: "OpenCV + model",
     exampleCount: (red, white) => `${red} alyuvar, ${white} akyuvar`,
     exampleLabels: (red, white) => `etikette ${red} ve ${white}`,
     openExample: (n) => `Örnek ${n} fotoğrafını büyük görüntüde aç`,
@@ -136,7 +136,7 @@ export const WORDS = {
 
   en: {
     sceneStart: "The count",
-    sceneCompare: "Old and new",
+    sceneCompare: "Two methods",
     sceneCells: "What we look at",
     sceneCircle: "Why circles fail",
     sceneHow: "How it finds them",
@@ -156,7 +156,7 @@ export const WORDS = {
       "The large one with a purple nucleus is a white cell. It defends against germs.",
       "Their numbers give hints about anaemia or infection. The small purple dots are platelets; we do not count them.",
     ],
-    cellsDetail: "The photo is a stained blood smear under a microscope. The highlighted cells are the ones the new method finds in it.",
+    cellsDetail: "The photo is a stained blood smear under a microscope. The highlighted cells are the ones OpenCV + model finds in it.",
 
     circleTitle: "Why is a circle not enough?",
     circleLines: [
@@ -169,11 +169,11 @@ export const WORDS = {
       "Part of the cell is left outside. Neither its size nor its shape can be read from this circle.",
       "So on this photo two red cells too many are written down, and one white cell too few.",
     ],
-    circleDetail: "The old method looks for circles with a Hough transform: to it a cell is a centre and a radius.",
-    legendCircle: "the old method's circle",
-    legendEdge: "the new method's edge",
+    circleDetail: "The OpenCV-only method looks for circles with a Hough transform: to it a cell is a centre and a radius.",
+    legendCircle: "OpenCV only: circle",
+    legendEdge: "OpenCV + model: edge",
 
-    howTitle: "How does the new method find them?",
+    howTitle: "How does OpenCV + model find them?",
     howLines: [
       "It all starts with a single photo.",
       "First the stain is separated: only what took colour remains. The purple dye gives the white cell away.",
@@ -183,7 +183,7 @@ export const WORDS = {
       "A trained model looks at every candidate and decides: a cell or not?",
     ],
     howWhys: [
-      "The photo is first scaled so that a red cell always has the same size. Without that, one set of settings would not fit other magnifications.",
+      "Five steps are classic image processing (OpenCV), the last decision is a scikit-learn model. The photo is first scaled so a red cell always has one size.",
       "The light differs from photo to photo, so every point is measured against empty glass. White cell candidates come from the purple regions.",
       "Where cells touch only part of a rim shows, and even that part votes for the middle. Looking at blobs alone, neighbours would be one blob.",
       "The clearest edge is sometimes a neighbour's, or that of the pale middle. With one size only, a wrong choice could not be undone.",
@@ -229,7 +229,7 @@ export const WORDS = {
     featuresDetail: "The score here is balanced accuracy: empty places, red and white cells weigh the same, which is why purple, the mark of a white cell, comes first. The measurements of one group were shuffled between candidates to see how much worse the model then sorts them (validation photos, balanced accuracy). The longer the bar, the more the model leans on that group. Groups measure partly similar things, so this is not a strict ranking.",
 
     foundCounts: (labelled, old, fresh) =>
-      `The labels mark ${labelled} red cells. The old method found ${old} of them, the new one ${fresh}.`,
+      `The labels mark ${labelled} red cells. OpenCV only found ${old} of them, OpenCV + model ${fresh}.`,
     foundWhite: (labelled, old, fresh) => `Of ${labelled} white cells: ${old} and ${fresh}.`,
     precisionTitle: "Of every 100 red cells it finds, how many are in the labels?",
     precisionKey: "A filled dot is in the labels, an empty one is not.",
@@ -238,8 +238,8 @@ export const WORDS = {
 
     examplesTitle: "On other photos",
     examplesLine: "Six samples, two methods. Press a photo to open it in the large view above.",
-    allOld: "Old",
-    allNew: "New",
+    allOld: "OpenCV only",
+    allNew: "OpenCV + model",
     exampleCount: (red, white) => `${red} red, ${white} white`,
     exampleLabels: (red, white) => `labels say ${red} and ${white}`,
     openExample: (n) => `Open sample ${n} in the large view`,

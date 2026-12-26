@@ -201,6 +201,7 @@ a:hover { color: var(--ink); }
   transition: color var(--time) var(--ease);
 }
 .switch label:has(:checked) { color: var(--ground); font-weight: 500; }
+.switch label { padding: 0 0.5rem; font-size: 0.8125rem; line-height: 1.2; text-align: center; }
 .switch label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }
 
@@ -480,13 +481,13 @@ footer strong { font-weight: 550; color: var(--ink); }
 .mistakes .legend li { margin: 0; }
 
 .plot { width: min(100%, 46rem); margin-top: 1.5rem; }
-.dot-row { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: end; margin-top: 1rem; }
+.dot-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: end; margin-top: 1rem; }
 .dot-row h3 { text-align: left; }
 .dot-row svg { display: block; width: 100%; }
 .dot-row p { grid-column: 2; margin-top: 0.35rem; font-size: 0.8125rem; color: var(--ink-soft); }
 .dot-row circle { fill: var(--ink); transition: translate 1500ms var(--ease); }
 .zero { stroke: var(--ink-soft); stroke-width: 0.2; }
-.ends { display: flex; justify-content: space-between; margin-top: 0.5rem; padding-left: 4rem; font-size: 0.75rem; color: var(--ink-soft); }
+.ends { display: flex; justify-content: space-between; margin-top: 0.5rem; padding-left: 7.5rem; font-size: 0.75rem; color: var(--ink-soft); }
 
 .try .lens {
   display: grid;
@@ -561,8 +562,8 @@ footer strong { font-weight: 550; color: var(--ink); }
 }
 @media (max-width: 40rem) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.75rem; }
-  .dot-row { grid-template-columns: 2.75rem minmax(0, 1fr); }
-  .ends { padding-left: 2.75rem; }
+  .dot-row { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .ends { padding-left: 4.5rem; }
 }
 
 /* --- Of what it finds, how much is right ------------------------------------------------------ */

@@ -5,7 +5,7 @@ measuring how well it works. It starts from a small hand-tuned OpenCV script, ke
 as the baseline, and compares it with candidate detection plus a trained scikit-learn classifier.
 No deep learning.
 
-![The web app: a round microscope view opens into the photo, and the old method's circles turn into the true cell edges](docs/demo.gif)
+![The web app: a round microscope view opens into the photo, and the OpenCV-only circles turn into the true cell edges](docs/demo.gif)
 
 **This is a learning project, not a medical device.** Do not use it for diagnosis.
 
@@ -24,8 +24,8 @@ uv run cellcount serve
 Then open http://127.0.0.1:8471. Six sample photos and the trained model are in the repository,
 so the app works without downloading anything. The interface is in English and Turkish.
 
-The page starts with one thing: the old method takes every cell for a circle, the new one finds
-its edge. Scroll and the round view opens into the photo; the switch morphs the outlines of one
+The page starts with one thing: with OpenCV only every cell is taken for a circle; OpenCV plus a
+trained model finds its edge. Scroll and the round view opens into the photo; the switch morphs the outlines of one
 method into those of the other. Both sets of outlines are the methods' real output, the frames
 in between are only the transition.
 
@@ -33,7 +33,7 @@ Scrolling further tells the rest, one scene at a time:
 
 1. what is on the photo (red cells, white cells);
 2. three close-ups where a circle goes wrong;
-3. the new method step by step on one photo: stain maps, edge votes, all candidates, the outline
+3. OpenCV + model step by step on one photo: stain maps, edge votes, all candidates, the outline
    traced along 48 rays, and what the classifier keeps;
 4. which groups of measurements the classifier leans on;
 5. both methods on the six sample photos;
@@ -94,15 +94,15 @@ count is off by. Intervals are 95 % bootstrap intervals. Source: `results/test.j
 |---|---:|---:|---:|---:|
 | Original script | 0.433 | 0.173 | 0.248 (0.201 to 0.297) | 7.66 (6.49 to 9.05) |
 | Original with the line 20 fix | 0.433 | 0.173 | 0.248 (0.201 to 0.297) | 7.66 (6.49 to 9.05) |
-| Baseline, rescaled | 0.574 | 0.459 | 0.510 (0.466 to 0.553) | 4.66 (3.56 to 5.95) |
-| Improved | 0.706 | 0.808 | 0.753 (0.722 to 0.783) | 4.44 (3.65 to 5.28) |
+| OpenCV only (baseline, rescaled) | 0.574 | 0.459 | 0.510 (0.466 to 0.553) | 4.66 (3.56 to 5.95) |
+| OpenCV + model (improved) | 0.706 | 0.808 | 0.753 (0.722 to 0.783) | 4.44 (3.65 to 5.28) |
 
 | White cells | Precision | Recall | F1 | Count MAE |
 |---|---:|---:|---:|---:|
 | Original script | 0.059 | 0.051 | 0.055 (0.013 to 0.113) | 0.68 (0.54 to 0.83) |
 | Original with the line 20 fix | 0.059 | 0.051 | 0.055 (0.013 to 0.113) | 0.68 (0.54 to 0.83) |
-| Baseline, rescaled | 0.923 | 0.462 | 0.615 (0.504 to 0.720) | 0.53 (0.41 to 0.67) |
-| Improved | 1.000 | 0.987 | 0.994 (0.975 to 1.000) | 0.01 (0.00 to 0.05) |
+| OpenCV only (baseline, rescaled) | 0.923 | 0.462 | 0.615 (0.504 to 0.720) | 0.53 (0.41 to 0.67) |
+| OpenCV + model (improved) | 1.000 | 0.987 | 0.994 (0.975 to 1.000) | 0.01 (0.00 to 0.05) |
 
 How to read this:
 
@@ -210,7 +210,7 @@ The Archivo typeface is under the SIL Open Font License (see `src/cellcount/web/
 Mikroskop görüntülerinde alyuvar ve akyuvar sayan bir öğrenme projesi. Elle ayarlanmış bir
 OpenCV betiği kıyas noktası olarak korunuyor; yanına klasik görüntü işlemeyle aday bulan ve
 scikit-learn sınıflandırıcısıyla karar veren bir yöntem eklendi. Derin öğrenme yok. 73 test
-görüntüsünde alyuvar F1'i ölçeği uyarlanmış eski yöntemde 0,51, yeni yöntemde 0,75; akyuvarda
+görüntüsünde alyuvar F1'i ölçeği uyarlanmış yalnız OpenCV yönteminde 0,51, OpenCV + modelde 0,75; akyuvarda
 0,62 ve 0,99. Fotoğraf başına alyuvar sayım hatasındaki fark (4,66 ve 4,44) istatistiksel
 olarak belirsiz. Etiketler eksik ve veri tek bir kaynaktan. `uv sync` ve ardından
 `uv run cellcount serve` ile Türkçe/İngilizce arayüz açılır. **Tıbbi tanı aracı değildir.**
