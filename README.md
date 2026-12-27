@@ -8,7 +8,7 @@ iyi yaptığını ölçen bir proje. Mayıs 2026'da yazıp elle ayarladığım
 yola çıkıyor. O betik kıyas noktası olarak duruyor; karşısına önce aday hücreleri bulan, sonra eğitilmiş
 bir scikit-learn sınıflandırıcısıyla karar veren bir yöntem konuyor. Derin öğrenme yok.
 
-![Web sayfası: yuvarlak mikroskop görüntüsü fotoğrafa açılıyor, yalnız OpenCV'nin daireleri hücrelerin gerçek kenarlarına dönüşüyor](docs/demo.gif)
+![Web sayfası: yuvarlak mikroskop görüntüsü fotoğrafa açılıyor, yalnız OpenCV'nin daireleri hücrelerin gerçek kenarlarına dönüşüyor](docs/demo-tr.gif)
 
 **Bu bir öğrenme projesidir, tıbbi cihaz değildir.** Tanı için kullanmayın.
 
@@ -143,7 +143,7 @@ değişmedi. Üç sürümü var:
 
 **Geliştirilmiş yöntem** (`stain.py`, `candidates.py`, `features.py`, `train.py`, `improved.py`):
 
-![Sayfa yöntemi adım adım gösteriyor: boya haritası, kenar oyları, 178 aday, 48 ışın boyunca çizilen bir kenar, tutulan 17 hücre](docs/how.gif)
+![Sayfa yöntemi adım adım gösteriyor: boya haritası, kenar oyları, 178 aday, 48 ışın boyunca çizilen bir kenar, tutulan 17 hücre](docs/how-tr.gif)
 
 1. Renk, arka plana göre boya miktarına çevriliyor; böylece ışığın etkisi azalıyor.
 2. Her kenar pikseli bir hücre merkezine oy veriyor. Her merkezin çevresinde dinamik programlama en iyi
@@ -203,7 +203,7 @@ ve sayım hatası, olduğundan kötü görünüyor.
 * Yüklenen fotoğraflarda hücre boyu tahmin ediliyor ve yanlış çıkabilir; uygulamada düzeltilebiliyor.
 * Chrome'da denendi. Safari, Firefox ve ekran okuyucular tam olarak sınanmadı.
 
-![Bir fotoğrafta iki yöntem](docs/compare.png)
+![Bir fotoğrafta iki yöntem](docs/compare-tr.png)
 
 ## Nasıl yaptım
 
