@@ -1,8 +1,9 @@
 # Blood cell counter
 
 Counting red and white blood cells in microscope photos with classical computer vision, and
-measuring how well it works. It starts from a small hand-tuned OpenCV script, keeps that script
-as the baseline, and compares it with candidate detection plus a trained scikit-learn classifier.
+measuring how well it works. It starts from [a small OpenCV script](https://github.com/seelimsenn/OpenCV_Proje/blob/main/hucre-otsu.py)
+I wrote and tuned by hand in May 2026, keeps that script as the baseline, and compares it with
+candidate detection plus a trained scikit-learn classifier.
 No deep learning.
 
 ![The web app: a round microscope view opens into the photo, and the OpenCV-only circles turn into the true cell edges](docs/demo.gif)
@@ -200,6 +201,13 @@ method that finds more cells look worse than they are.
 
 ![Both methods on one photo](docs/compare.png)
 
+## How I made it
+
+The starting point is my own script, [`hucre-otsu.py`](https://github.com/seelimsenn/OpenCV_Proje/blob/main/hucre-otsu.py); its constants are
+still the baseline here. I chose the subject and the direction, tried the page myself and had it
+redone until it was clear and detailed enough. I worked with an AI coding assistant (Claude) on
+the code, the tests and the texts.
+
 ## Licence
 
 Code: MIT (`LICENSE`). Photos and labels in `samples/`: BCCD, MIT (see `samples/README.md`).
@@ -207,10 +215,13 @@ The Archivo typeface is under the SIL Open Font License (see `src/cellcount/web/
 
 ## Türkçe özet
 
-Mikroskop görüntülerinde alyuvar ve akyuvar sayan bir öğrenme projesi. Elle ayarlanmış bir
-OpenCV betiği kıyas noktası olarak korunuyor; yanına klasik görüntü işlemeyle aday bulan ve
+Mikroskop görüntülerinde alyuvar ve akyuvar sayan bir öğrenme projesi. Mayıs 2026'da yazıp elle
+ayarladığım OpenCV betiği kıyas noktası olarak korunuyor; yanına klasik görüntü işlemeyle aday bulan ve
 scikit-learn sınıflandırıcısıyla karar veren bir yöntem eklendi. Derin öğrenme yok. 73 test
 görüntüsünde alyuvar F1'i ölçeği uyarlanmış yalnız OpenCV yönteminde 0,51, OpenCV + modelde 0,75; akyuvarda
 0,62 ve 0,99. Fotoğraf başına alyuvar sayım hatasındaki fark (4,66 ve 4,44) istatistiksel
 olarak belirsiz. Etiketler eksik ve veri tek bir kaynaktan. `uv sync` ve ardından
 `uv run cellcount serve` ile Türkçe/İngilizce arayüz açılır. **Tıbbi tanı aracı değildir.**
+
+Çıkış noktası kendi betiğim. Konuyu ve yönü ben seçtim, sayfayı kendim deneyip istediğim hale
+gelene kadar değiştirttim. Kod, testler ve metinlerde yapay zekâ asistanıyla (Claude) çalıştım.
