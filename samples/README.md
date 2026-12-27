@@ -1,23 +1,25 @@
-# Sample images
+# Örnek görüntüler
 
-Six blood smear images and their labels, unchanged, from the
-[BCCD dataset](https://github.com/Shenggan/BCCD_Dataset), commit
+**Türkçe** · [English](README.en.md)
+
+Altı kan yayması fotoğrafı ve etiketleri, hiç değiştirilmeden
+[BCCD veri setinden](https://github.com/Shenggan/BCCD_Dataset) alındı, commit
 `d272fb14cdff6e473fafeeeba32aba5f560e9e43`.
 
-They belong to the **test** part of this project's split, so do not tune anything on them.
+Bu projedeki bölmenin **test** parçasına aitler, bu yüzden bunlara bakarak hiçbir ayar yapmayın.
 
-## How they were chosen
+## Nasıl seçildiler
 
-By a rule, not by eye (`src/cellcount/samples.py`):
+Gözle değil, bir kuralla (`src/cellcount/samples.py`):
 
-1. take the test images that are well labelled (see `results/label_audit.json`),
-2. keep at most one image of each field (the first by name),
-3. sort by the number of labelled red cells,
-4. take six that are evenly spaced, from the fewest to the most.
+1. iyi etiketlenmiş test görüntüleri alınıyor (bkz. `results/label_audit.json`),
+2. her bölgeden en çok bir görüntü tutuluyor (ada göre ilki),
+3. etiketli alyuvar sayısına göre sıralanıyor,
+4. en azdan en çoğa, eşit aralıklarla altı tanesi alınıyor.
 
-Run it again with `uv run python -m cellcount.samples`.
+Yeniden çalıştırmak için: `uv run python -m cellcount.samples`.
 
-## Licence of the images and labels
+## Görüntülerin ve etiketlerin lisansı
 
 ```
 MIT License

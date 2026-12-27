@@ -1,18 +1,20 @@
-# Blood cell counter
+# Kan hücresi sayacı
 
-Counting red and white blood cells in microscope photos with classical computer vision, and
-measuring how well it works. It starts from [a small OpenCV script](https://github.com/seelimsenn/OpenCV_Proje/blob/main/hucre-otsu.py)
-I wrote and tuned by hand in May 2026, keeps that script as the baseline, and compares it with
-candidate detection plus a trained scikit-learn classifier.
-No deep learning.
+**Türkçe** · [English](README.en.md)
 
-![The web app: a round microscope view opens into the photo, and the OpenCV-only circles turn into the true cell edges](docs/demo.gif)
+Mikroskop fotoğraflarında alyuvarları ve akyuvarları klasik görüntü işlemeyle sayan ve bunu ne kadar
+iyi yaptığını ölçen bir proje. Mayıs 2026'da yazıp elle ayarladığım
+[küçük bir OpenCV betiğinden](https://github.com/seelimsenn/OpenCV_Proje/blob/main/hucre-otsu.py)
+yola çıkıyor. O betik kıyas noktası olarak duruyor; karşısına önce aday hücreleri bulan, sonra eğitilmiş
+bir scikit-learn sınıflandırıcısıyla karar veren bir yöntem konuyor. Derin öğrenme yok.
 
-**This is a learning project, not a medical device.** Do not use it for diagnosis.
+![Web sayfası: yuvarlak mikroskop görüntüsü fotoğrafa açılıyor, yalnız OpenCV'nin daireleri hücrelerin gerçek kenarlarına dönüşüyor](docs/demo.gif)
 
-## Run it
+**Bu bir öğrenme projesidir, tıbbi cihaz değildir.** Tanı için kullanmayın.
 
-Needs [uv](https://docs.astral.sh/uv/). Python 3.12 is installed by uv if it is missing.
+## Çalıştırma
+
+[uv](https://docs.astral.sh/uv/) gerekiyor. Python 3.12 yoksa uv kendisi kurar.
 
 ```bash
 uv sync
@@ -22,30 +24,30 @@ uv sync
 uv run cellcount serve
 ```
 
-Then open http://127.0.0.1:8471. Six sample photos and the trained model are in the repository,
-so the app works without downloading anything. The interface is in English and Turkish.
+Sonra http://127.0.0.1:8471 adresini açın. Altı örnek fotoğraf ve eğitilmiş model depoda duruyor, yani
+uygulama başka bir şey indirmeden çalışır. Arayüz Türkçe ve İngilizce.
 
-The page starts with one thing: with OpenCV only every cell is taken for a circle; OpenCV plus a
-trained model finds its edge. Scroll and the round view opens into the photo; the switch morphs the outlines of one
-method into those of the other. Both sets of outlines are the methods' real output, the frames
-in between are only the transition.
+Sayfa tek bir fikirle başlıyor: yalnız OpenCV her hücreyi daire sanıyor, OpenCV + eğitilmiş model
+hücrenin kenarını buluyor. Aşağı kaydırınca yuvarlak görüntü fotoğrafa açılıyor; anahtar, bir yöntemin
+çizgilerini ötekinin çizgilerine dönüştürüyor. İki uçtaki çizgiler yöntemlerin gerçek çıktısı, aradaki
+kareler yalnızca geçiş.
 
-Scrolling further tells the rest, one scene at a time:
+Kaydırmaya devam edince gerisi sahne sahne anlatılıyor:
 
-1. what is on the photo (red cells, white cells);
-2. three close-ups where a circle goes wrong;
-3. OpenCV + model step by step on one photo: stain maps, edge votes, all candidates, the outline
-   traced along 48 rays, and what the classifier keeps;
-4. which groups of measurements the classifier leans on;
-5. both methods on the six sample photos;
-6. recall and precision in plain numbers;
-7. real mistakes, and the red cell count error of every test photo;
-8. your own photo; 9. the data and its gaps.
+1. fotoğrafta ne var (alyuvarlar, akyuvarlar);
+2. dairenin yetmediği üç yakın plan;
+3. OpenCV + model bir fotoğraf üzerinde adım adım: boya haritaları, kenar oyları, bütün adaylar,
+   48 ışın boyunca çizilen kenar ve sınıflandırıcının tuttukları;
+4. sınıflandırıcının en çok hangi ölçü gruplarına dayandığı;
+5. altı örnek fotoğrafta iki yöntem;
+6. duyarlılık ve kesinlik, düz sayılarla;
+7. gerçek hatalar ve her test fotoğrafının alyuvar sayım hatası;
+8. kendi fotoğrafınız; 9. veri ve eksikleri.
 
-Every picture and number there comes from the code: `uv run cellcount explain` writes them to
-`src/cellcount/web/static/story/` (about 140 KB, committed) after `download` and `train`.
+Oradaki her görsel ve sayı koddan geliyor: `uv run cellcount explain` komutu, `download` ve `train`
+adımlarından sonra bunları `src/cellcount/web/static/story/` klasörüne yazar (yaklaşık 140 KB, depoda).
 
-To reproduce the numbers, fetch the dataset (about 8 MB) and run the steps:
+Sayıları yeniden üretmek için veri setini indirin (yaklaşık 8 MB) ve adımları sırayla çalıştırın:
 
 ```bash
 uv run cellcount download
@@ -83,145 +85,133 @@ uv run cellcount explain
 uv run pytest
 ```
 
-The test of the outline geometry needs [Node.js](https://nodejs.org/) and is skipped without it.
+Kenar geometrisinin testi [Node.js](https://nodejs.org/) ister; yoksa atlanır.
 
-## Results
+## Sonuçlar
 
-73 test photos, run after all settings were fixed. A found cell is correct if its box overlaps
-a labelled box with IoU of at least 0.5. *Count MAE* is the average number of cells a photo's
-count is off by. Intervals are 95 % bootstrap intervals. Source: `results/test.json`.
+73 test fotoğrafı, bütün ayarlar kesinleştikten sonra ölçüldü. Bulunan bir hücre, kutusu etiketli bir
+kutuyla en az 0,5 IoU ile örtüşüyorsa doğru sayılıyor (IoU: iki kutunun ortak alanı bölü birlikte
+kapladıkları alan). *Sayım hatası (MAE)*, fotoğraf başına sayının ortalama kaç hücre şaştığı. Aralıklar
+%95 bootstrap aralığı. Kaynak: `results/test.json`.
 
-| Red cells | Precision | Recall | F1 | Count MAE |
+| Alyuvar | Kesinlik | Duyarlılık | F1 | Sayım hatası |
 |---|---:|---:|---:|---:|
-| Original script | 0.433 | 0.173 | 0.248 (0.201 to 0.297) | 7.66 (6.49 to 9.05) |
-| Original with the line 20 fix | 0.433 | 0.173 | 0.248 (0.201 to 0.297) | 7.66 (6.49 to 9.05) |
-| OpenCV only (baseline, rescaled) | 0.574 | 0.459 | 0.510 (0.466 to 0.553) | 4.66 (3.56 to 5.95) |
-| OpenCV + model (improved) | 0.706 | 0.808 | 0.753 (0.722 to 0.783) | 4.44 (3.65 to 5.28) |
+| İlk betik | 0,433 | 0,173 | 0,248 (0,201 - 0,297) | 7,66 (6,49 - 9,05) |
+| İlk betik, 20. satır düzeltilmiş | 0,433 | 0,173 | 0,248 (0,201 - 0,297) | 7,66 (6,49 - 9,05) |
+| Yalnız OpenCV (kıyas noktası, ölçeği uyarlanmış) | 0,574 | 0,459 | 0,510 (0,466 - 0,553) | 4,66 (3,56 - 5,95) |
+| OpenCV + model (geliştirilmiş) | 0,706 | 0,808 | 0,753 (0,722 - 0,783) | 4,44 (3,65 - 5,28) |
 
-| White cells | Precision | Recall | F1 | Count MAE |
+| Akyuvar | Kesinlik | Duyarlılık | F1 | Sayım hatası |
 |---|---:|---:|---:|---:|
-| Original script | 0.059 | 0.051 | 0.055 (0.013 to 0.113) | 0.68 (0.54 to 0.83) |
-| Original with the line 20 fix | 0.059 | 0.051 | 0.055 (0.013 to 0.113) | 0.68 (0.54 to 0.83) |
-| OpenCV only (baseline, rescaled) | 0.923 | 0.462 | 0.615 (0.504 to 0.720) | 0.53 (0.41 to 0.67) |
-| OpenCV + model (improved) | 1.000 | 0.987 | 0.994 (0.975 to 1.000) | 0.01 (0.00 to 0.05) |
+| İlk betik | 0,059 | 0,051 | 0,055 (0,013 - 0,113) | 0,68 (0,54 - 0,83) |
+| İlk betik, 20. satır düzeltilmiş | 0,059 | 0,051 | 0,055 (0,013 - 0,113) | 0,68 (0,54 - 0,83) |
+| Yalnız OpenCV (kıyas noktası, ölçeği uyarlanmış) | 0,923 | 0,462 | 0,615 (0,504 - 0,720) | 0,53 (0,41 - 0,67) |
+| OpenCV + model (geliştirilmiş) | 1,000 | 0,987 | 0,994 (0,975 - 1,000) | 0,01 (0,00 - 0,05) |
 
-How to read this:
+Nasıl okunmalı:
 
-* The improved method finds far more of the labelled cells and is wrong less often.
-* **Its red cell count per photo is not measurably better.** The difference to the rescaled
-  baseline is -0.22 cells (-1.24 to 0.75). The baseline misses cells and invents others, and the
-  two errors partly cancel in a count. The improved method counts 1.8 cells too many per photo on
-  average, some of which are real cells that nobody labelled.
-* White cells are large and purple, so they are the easy part: 77 of 78 found, none wrong.
-  That is a small number of cells.
+* Geliştirilmiş yöntem etiketli hücrelerin çok daha fazlasını buluyor ve daha az yanılıyor.
+* **Fotoğraf başına alyuvar sayısı ölçülebilir biçimde daha iyi değil.** Ölçeği uyarlanmış kıyas
+  noktasıyla fark -0,22 hücre (-1,24 ile 0,75 arası). Kıyas noktası bazı hücreleri kaçırıyor, bazılarını
+  da uyduruyor; sayımda bu iki hata birbirini kısmen götürüyor. Geliştirilmiş yöntem fotoğraf başına
+  ortalama 1,8 hücre fazla sayıyor; bunların bir kısmı kimsenin etiketlemediği gerçek hücreler.
+* Akyuvarlar büyük ve mor, yani işin kolay kısmı: 78 hücrenin 77'si bulundu, yanlış yok. Bu, az sayıda
+  hücre demek.
 
-On the 11 test photos whose labels cover most of the cells:
+Etiketleri hücrelerin çoğunu kapsayan 11 test fotoğrafında:
 
-| Red cells, 11 photos | Precision | Recall | F1 | Count MAE |
+| Alyuvar, 11 fotoğraf | Kesinlik | Duyarlılık | F1 | Sayım hatası |
 |---|---:|---:|---:|---:|
-| Baseline, rescaled | 0.697 | 0.443 | 0.541 (0.411 to 0.679) | 7.82 (3.00 to 12.77) |
-| Improved | 0.897 | 0.677 | 0.771 (0.668 to 0.891) | 4.82 (1.20 to 8.46) |
+| Kıyas noktası, ölçeği uyarlanmış | 0,697 | 0,443 | 0,541 (0,411 - 0,679) | 7,82 (3,00 - 12,77) |
+| Geliştirilmiş | 0,897 | 0,677 | 0,771 (0,668 - 0,891) | 4,82 (1,20 - 8,46) |
 
-Eleven photos are a hint, not a firm measurement. Note that recall is lower here than on all
-photos: these are the images where crowded and faint cells were labelled too.
+On bir fotoğraf bir ipucudur, kesin bir ölçü değildir. Duyarlılığın burada bütün fotoğraflardakinden
+düşük olduğuna dikkat edin: bunlar, sıkışık ve soluk hücrelerin de etiketlendiği görüntüler.
 
-## How it works
+## Nasıl çalışıyor
 
-**Baseline** (`baseline.py`). Hough circles, then thresholds on grey value and radius. The
-constants are unchanged. Three variants:
+**Kıyas noktası** (`baseline.py`). Hough daireleri, sonra gri değer ve yarıçap üzerinde eşikler. Sabitler
+değişmedi. Üç sürümü var:
 
-* `original`: as written, including a slip on line 20 that passes `binary` instead of
-  `binary_mask` to the closing step, which discards the opening before it.
-* `fixed`: that line corrected. **It changes no count** on validation or test, because the mask
-  only matters for a decision that the grey value already makes.
-* `rescaled`: fixed, and the photo is shrunk so that cells have the size the constants were
-  tuned for. This is the fair comparison. The tuned size (18.1 px) was measured on the original
-  photo with the project's own size estimator, in the same unit as the BCCD size, not chosen by
-  score.
+* `original`: yazıldığı gibi. 20. satırdaki dalgınlık da duruyor: kapama adımına `binary_mask` yerine
+  `binary` veriliyor, bu da bir önceki açma adımının sonucunu çöpe atıyor.
+* `fixed`: o satır düzeltilmiş. Doğrulama ve test fotoğraflarında **hiçbir sayımı değiştirmiyor**, çünkü
+  maske yalnızca gri değerin zaten verdiği bir kararda kullanılıyor.
+* `rescaled`: düzeltilmiş, ayrıca fotoğraf, hücreler sabitlerin ayarlandığı boya gelecek kadar
+  küçültülmüş. Adil karşılaştırma bu. Ayarın yapıldığı boy (18,1 piksel), ilk fotoğraf üzerinde projenin
+  kendi boyut tahmincisiyle ve BCCD boyuyla aynı birimde ölçüldü; puana bakılarak seçilmedi.
 
-**Improved** (`stain.py`, `candidates.py`, `features.py`, `train.py`, `improved.py`):
+**Geliştirilmiş yöntem** (`stain.py`, `candidates.py`, `features.py`, `train.py`, `improved.py`):
 
-![The page walking through the method: stain map, edge votes, 178 candidates, one outline traced along 48 rays, 17 cells kept](docs/how.gif)
+![Sayfa yöntemi adım adım gösteriyor: boya haritası, kenar oyları, 178 aday, 48 ışın boyunca çizilen bir kenar, tutulan 17 hücre](docs/how.gif)
 
-1. Turn colour into amount of stain relative to the background, so lighting matters less.
-2. Every edge pixel votes for a cell centre. Around each centre, dynamic programming finds the
-   best closed outline. Purple regions give the white cell candidates.
-3. Describe each candidate with 56 numbers (stain profile, edge support, size, shape, votes).
-4. A histogram gradient boosting classifier decides: background, red cell or white cell.
-5. Keep the best candidates that do not overlap and score at least 0.8.
+1. Renk, arka plana göre boya miktarına çevriliyor; böylece ışığın etkisi azalıyor.
+2. Her kenar pikseli bir hücre merkezine oy veriyor. Her merkezin çevresinde dinamik programlama en iyi
+   kapalı kenarı buluyor. Akyuvar adayları mor bölgelerden geliyor.
+3. Her aday 56 sayıyla anlatılıyor (boya profili, kenar desteği, boyut, şekil, oylar).
+4. Histogram tabanlı gradyan artırma sınıflandırıcısı (çok sayıda küçük karar ağacı) karar veriyor:
+   arka plan, alyuvar ya da akyuvar.
+5. Birbiriyle çakışmayan ve puanı en az 0,8 olan en iyi adaylar tutuluyor.
 
-Unlabelled candidates are not automatically taught as background: many real cells have no label.
+Etiketsiz adaylar modele hemen arka plan diye öğretilmiyor: birçok gerçek hücrenin etiketi yok.
 
-Which measurements matter was checked by shuffling one group of them at a time between the
-validation candidates and watching the balanced accuracy fall (`results/importance.json`).
-Groups overlap in what they measure, so read it as a hint, not a ranking. It changes nothing in
-the method.
+Hangi ölçülerin önemli olduğuna, doğrulama adayları arasında her seferinde bir ölçü grubu karıştırılıp
+dengeli doğruluğun ne kadar düştüğüne bakılarak karar verildi (`results/importance.json`). Grupların
+ölçtükleri birbiriyle örtüşüyor; bu yüzden bir sıralama değil, ipucu olarak okuyun. Yöntemde hiçbir şeyi
+değiştirmiyor.
 
-### How much the two chosen settings matter
+### Seçilen iki ayar ne kadar önemli
 
-`uv run cellcount sweep` (validation photos, `results/val_sweep.json`):
+`uv run cellcount sweep` (doğrulama fotoğrafları, `results/val_sweep.json`):
 
-* Score limit 0.5 to 0.95: red cell F1 stays between 0.726 and 0.759. The limit 0.8 was taken for
-  the best F1. A higher limit would lower the count error (3.44 at 0.9), mostly by skipping the
-  cells that annotators skipped too.
-* Baseline's tuned radius 15 to 22 px: red cell F1 0.510 to 0.599, white cell F1 0.440 to 0.712.
-  The baseline depends strongly on this one number, and some values would score higher than 18.1.
+* Puan sınırı 0,5 ile 0,95 arasında: alyuvar F1'i 0,726 ile 0,759 arasında kalıyor. 0,8 sınırı en iyi F1
+  için alındı. Daha yüksek bir sınır sayım hatasını düşürürdü (0,9'da 3,44), ama bunu çoğunlukla,
+  etiketleyenlerin de atladığı hücreleri atlayarak yapardı.
+* Kıyas noktasının ayar yarıçapı 15 ile 22 piksel arasında: alyuvar F1'i 0,510 ile 0,599, akyuvar F1'i
+  0,440 ile 0,712 arasında. Kıyas noktası bu tek sayıya çok bağlı ve bazı değerler 18,1'den daha yüksek
+  puan verirdi.
 
-## Data, split and labels
+## Veri, bölme ve etiketler
 
-[BCCD](https://github.com/Shenggan/BCCD_Dataset) by Shenggan (MIT licence): 364 photos,
-640×480. Red and white cells are counted, platelets are not.
+[BCCD](https://github.com/Shenggan/BCCD_Dataset), Shenggan'ın veri seti (MIT lisansı): 364 fotoğraf,
+640×480. Alyuvar ve akyuvarlar sayılıyor, trombositler sayılmıyor.
 
-**The split is by field, not by photo.** 31 groups (72 photos) show the same patch of blood with
-the microscope stage moved slightly. Phase correlation finds them and each group stays in one
-part: 218 train, 73 validation, 73 test (`splits/split.json`). The dataset's own lists put 20
-such pairs on both sides of their test boundary.
+**Bölme fotoğrafa göre değil, bölgeye göre.** 31 grup (72 fotoğraf), mikroskop tablası biraz kaydırılarak
+çekilmiş aynı kan bölgesini gösteriyor. Faz korelasyonu bunları buluyor ve her grup tek parçada kalıyor:
+218 eğitim, 73 doğrulama, 73 test (`splits/split.json`). Veri setinin kendi listeleri, böyle 20 çifti test
+sınırının iki yanına dağıtıyor.
 
-**The labels are incomplete** (`results/label_audit.json`):
+**Etiketler eksik** (`results/label_audit.json`):
 
-* 13 photos show cells but have no red cell label at all; 6 have no white cell label.
-* 2 boxes are empty and 7 red cells are labelled twice. Both are dropped.
-* In the median photo only about two thirds of the cell-coloured area is inside any box. Only 52
-  photos reach 80 %.
+* 13 fotoğrafta hücre var ama hiç alyuvar etiketi yok; 6'sında akyuvar etiketi yok.
+* 2 kutu boş, 7 alyuvar iki kez etiketlenmiş. İkisi de atılıyor.
+* Ortanca fotoğrafta hücre rengindeki alanın ancak üçte ikisi kadarı bir kutunun içinde. %80'e yalnız 52
+  fotoğraf ulaşıyor.
 
-Missing labels make correct detections count as mistakes, so precision and count error of a
-method that finds more cells look worse than they are.
+Etiketi olmayan hücreyi doğru bulmak hata sayılıyor. Bu yüzden daha çok hücre bulan bir yöntemin kesinliği
+ve sayım hatası, olduğundan kötü görünüyor.
 
-## Limitations
+## Sınırlar
 
-* One dataset, one microscope and staining routine. Nothing is known about other sources.
-* The score limit was chosen on the validation photos, so validation numbers of the improved
-  method are optimistic. Use the test numbers.
-* Before the split existed, a few photos from all parts were looked at to understand the labels
-  and to find duplicate fields. No method was run or tuned on test photos before the final run.
-* Faint, elongated or cut-off cells and cells deep inside clumps are often missed; two heavily
-  overlapping cells can become one.
-* For uploaded photos the cell size is estimated and can be wrong; the app lets you correct it.
-* Checked in Chrome. Safari, Firefox and screen readers were not fully tested.
+* Tek veri seti, tek mikroskop ve boyama düzeni. Başka kaynaklar için bir şey söylenemez.
+* Puan sınırı doğrulama fotoğraflarında seçildi, yani geliştirilmiş yöntemin doğrulama sayıları iyimser.
+  Test sayılarını kullanın.
+* Bölme yapılmadan önce, etiketleri anlamak ve eş bölgeleri bulmak için her parçadan birkaç fotoğrafa
+  bakıldı. Son ölçümden önce test fotoğraflarında hiçbir yöntem çalıştırılmadı ya da ayarlanmadı.
+* Soluk, uzun ya da kenarda kesilmiş hücreler ve kümelerin içindeki hücreler sık sık kaçıyor; çok binişen
+  iki hücre tek hücre olabiliyor.
+* Yüklenen fotoğraflarda hücre boyu tahmin ediliyor ve yanlış çıkabilir; uygulamada düzeltilebiliyor.
+* Chrome'da denendi. Safari, Firefox ve ekran okuyucular tam olarak sınanmadı.
 
-![Both methods on one photo](docs/compare.png)
+![Bir fotoğrafta iki yöntem](docs/compare.png)
 
-## How I made it
+## Nasıl yaptım
 
-The starting point is my own script, [`hucre-otsu.py`](https://github.com/seelimsenn/OpenCV_Proje/blob/main/hucre-otsu.py); its constants are
-still the baseline here. I chose the subject and the direction, tried the page myself and had it
-redone until it was clear and detailed enough. I worked with an AI coding assistant (Claude) on
-the code, the tests and the texts.
+Çıkış noktası kendi betiğim, [`hucre-otsu.py`](https://github.com/seelimsenn/OpenCV_Proje/blob/main/hucre-otsu.py);
+sabitleri burada hâlâ kıyas noktası. Konuyu ve yönü ben seçtim, sayfayı kendim denedim ve yeterince açık
+ve ayrıntılı olana kadar değiştirttim. Kod, testler ve metinlerde yapay zekâ asistanıyla (Claude) çalıştım.
 
-## Licence
+## Lisans
 
-Code: MIT (`LICENSE`). Photos and labels in `samples/`: BCCD, MIT (see `samples/README.md`).
-The Archivo typeface is under the SIL Open Font License (see `src/cellcount/web/static/fonts/`).
-
-## Türkçe özet
-
-Mikroskop görüntülerinde alyuvar ve akyuvar sayan bir öğrenme projesi. Mayıs 2026'da yazıp elle
-ayarladığım OpenCV betiği kıyas noktası olarak korunuyor; yanına klasik görüntü işlemeyle aday bulan ve
-scikit-learn sınıflandırıcısıyla karar veren bir yöntem eklendi. Derin öğrenme yok. 73 test
-görüntüsünde alyuvar F1'i ölçeği uyarlanmış yalnız OpenCV yönteminde 0,51, OpenCV + modelde 0,75; akyuvarda
-0,62 ve 0,99. Fotoğraf başına alyuvar sayım hatasındaki fark (4,66 ve 4,44) istatistiksel
-olarak belirsiz. Etiketler eksik ve veri tek bir kaynaktan. `uv sync` ve ardından
-`uv run cellcount serve` ile Türkçe/İngilizce arayüz açılır. **Tıbbi tanı aracı değildir.**
-
-Çıkış noktası kendi betiğim. Konuyu ve yönü ben seçtim, sayfayı kendim deneyip istediğim hale
-gelene kadar değiştirttim. Kod, testler ve metinlerde yapay zekâ asistanıyla (Claude) çalıştım.
+Kod: MIT (`LICENSE`). `samples/` içindeki fotoğraflar ve etiketler: BCCD, MIT (bkz. `samples/README.md`).
+Archivo yazı tipi SIL Open Font License altında (bkz. `src/cellcount/web/static/fonts/`).
